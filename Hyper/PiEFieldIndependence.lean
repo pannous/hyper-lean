@@ -87,6 +87,14 @@ theorem fractionToReal_sub (x y : Fraction) :
   show fractionToReal (x + -y) = _
   rw [fractionToReal_add, fractionToReal_neg, sub_eq_add_neg]
 
+/-- `fractionToReal` bundled as a ring homomorphism. -/
+def fractionToRealHom : Fraction →+* ℝ where
+  toFun := fractionToReal
+  map_one' := fractionToReal_one
+  map_mul' := fractionToReal_mul
+  map_zero' := fractionToReal_zero
+  map_add' := fractionToReal_add
+
 /-- Real value of a canonical polynomial. -/
 theorem toReal_embed (p : PolyNF) : toReal (embed p) = realValue (toGroupAlgebra p) :=
   IsFractionRing.lift_algebraMap _ _

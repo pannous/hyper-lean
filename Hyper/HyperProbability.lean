@@ -31,13 +31,13 @@ def hpow (x : R*) : ℕ → R*
   | 0 => 1
   | (n + 1) => x * hpow x n
 
-lemma hpow_epsilon (n : ℕ) : hpow ε n = ([(1, -(n : 𝔽))] : R*) := by
+lemma hpow_epsilon (n : ℕ) : hpow ε n = ([(1, -(n : ℰ))] : R*) := by
   induction n with
   | zero => rfl
   | succ n ih =>
     show ε * hpow ε n = _
     rw [ih]
-    show normalize (([(1, -1)] : List (𝔽 × 𝔽)).product [(1, -(n : 𝔽))] |>.map _) = _
+    show normalize (([(1, -1)] : List (𝔽 × ℰ)).product [(1, -(n : ℰ))] |>.map _) = _
     push_cast
     norm_num [normalize, simplify, mergeAdjacent, List.product]
 
@@ -52,16 +52,16 @@ def uniformEventProbability (c : 𝔽) (k : ℕ) (A : 𝔽) : R* :=
   embedQ c * hpow ε k * (embedQ A)⁻¹
 
 lemma embedQ_mul_hpow_epsilon {c : 𝔽} (hc : c ≠ 0) (k : ℕ) :
-    embedQ c * hpow ε k = ([(c, -(k : 𝔽))] : R*) := by
+    embedQ c * hpow ε k = ([(c, -(k : ℰ))] : R*) := by
   rw [hpow_epsilon]
-  show normalize (([(c, 0)] : List (𝔽 × 𝔽)).product [(1, -(k : 𝔽))] |>.map _) = _
+  show normalize (([(c, 0)] : List (𝔽 × ℰ)).product [(1, -(k : ℰ))] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, hc]
 
 lemma uniformEventProbability_eq {c A : 𝔽} (k : ℕ) (hc : c ≠ 0) (hA : A ≠ 0) :
-    uniformEventProbability c k A = ([(c * A⁻¹, -(k : 𝔽))] : R*) := by
+    uniformEventProbability c k A = ([(c * A⁻¹, -(k : ℰ))] : R*) := by
   show embedQ c * hpow ε k * (embedQ A)⁻¹ = _
   rw [embedQ_mul_hpow_epsilon hc, embedQ_inv hA]
-  show normalize (([(c, -(k : 𝔽))] : List (𝔽 × 𝔽)).product [(A⁻¹, 0)] |>.map _) = _
+  show normalize (([(c, -(k : ℰ))] : List (𝔽 × ℰ)).product [(A⁻¹, 0)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, hc, inv_ne_zero hA]
 
 /-- The rarity-order formula is exactly the probability obtained from
@@ -102,14 +102,14 @@ theorem uniformEventProbability_rarity_order {c₁ c₂ A : 𝔽} {k₁ k₂ : �
     uniformEventProbability c₁ k₁ A < uniformEventProbability c₂ k₂ A := by
   have hc₁A : (0 : 𝔽) < c₁ * A⁻¹ := mul_pos hc₁ (inv_pos.mpr hA)
   have hc₂A : (0 : 𝔽) < c₂ * A⁻¹ := mul_pos hc₂ (inv_pos.mpr hA)
-  have hlt : -(k₁ : 𝔽) < -(k₂ : 𝔽) := by exact_mod_cast (neg_lt_neg_iff.mpr (by exact_mod_cast hk))
+  have hlt : -(k₁ : ℰ) < -(k₂ : ℰ) := by exact_mod_cast (neg_lt_neg_iff.mpr (by exact_mod_cast hk))
   have hab : uniformEventProbability c₁ k₁ A - uniformEventProbability c₂ k₂ A
-      = ([(-(c₂ * A⁻¹), -(k₂ : 𝔽)), (c₁ * A⁻¹, -(k₁ : 𝔽))] : R*) := by
+      = ([(-(c₂ * A⁻¹), -(k₂ : ℰ)), (c₁ * A⁻¹, -(k₁ : ℰ))] : R*) := by
     rw [uniformEventProbability_eq k₁ hc₁.ne' hA.ne',
       uniformEventProbability_eq k₂ hc₂.ne' hA.ne']
-    show merge ([(c₁ * A⁻¹, -(k₁ : 𝔽))] : R*) (Neg.neg ([(c₂ * A⁻¹, -(k₂ : 𝔽))] : R*)) = _
-    show simplify (List.append [(c₁ * A⁻¹, -(k₁ : 𝔽))] [(-(c₂ * A⁻¹), -(k₂ : 𝔽))]) = _
-    have := (simplify_pair (r₁ := -(c₂ * A⁻¹)) (r₂ := c₁ * A⁻¹) (e₁ := -(k₂ : 𝔽)) (e₂ := -(k₁ : 𝔽))
+    show merge ([(c₁ * A⁻¹, -(k₁ : ℰ))] : R*) (Neg.neg ([(c₂ * A⁻¹, -(k₂ : ℰ))] : R*)) = _
+    show simplify (List.append [(c₁ * A⁻¹, -(k₁ : ℰ))] [(-(c₂ * A⁻¹), -(k₂ : ℰ))]) = _
+    have := (simplify_pair (r₁ := -(c₂ * A⁻¹)) (r₂ := c₁ * A⁻¹) (e₁ := -(k₂ : ℰ)) (e₂ := -(k₁ : ℰ))
       hlt (neg_ne_zero.mpr hc₂A.ne') hc₁A.ne').2
     simpa using this
   exact lt_of_lead_pair hab hlt (neg_ne_zero.mpr hc₂A.ne') hc₁A.ne' (neg_neg_of_pos hc₂A)

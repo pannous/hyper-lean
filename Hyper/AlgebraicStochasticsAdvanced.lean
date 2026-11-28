@@ -19,30 +19,30 @@ open AlgebraicProbability
 /-- A raw monomial.  Unlike `AlgebraicProbability.monomial`, this also keeps
 the zero-coefficient singleton; coefficient observations remain insensitive
 to that representational detail. -/
-def term (c e : ℚ) : R* := [(c, e)]
+def term (c : 𝔽) (e : ℚ) : R* := [(c, e)]
 
-@[simp] theorem coeffAt_term (c e order : ℚ) :
+@[simp] theorem coeffAt_term (c : 𝔽) (e order : ℚ) :
     coeffAt (term c e) order = if e = order then c else 0 := by
   simp [term, coeffAt_cons, coeffAt_nil]
 
-def linearEpsilon (constant slope : ℚ) : R* :=
+def linearEpsilon (constant slope : 𝔽) : R* :=
   fieldAdd (term constant 0) (term slope (-1))
 
 /-- Exact two-by-two convolution, kept explicit so it cannot accidentally use
 the backend's invalid general inverse. -/
 def twoByTwoProduct
-    (a₀ a₁ e₀ e₁ b₀ b₁ f₀ f₁ : ℚ) : R* :=
+    (a₀ a₁ : 𝔽) (e₀ e₁ : ℚ) (b₀ b₁ : 𝔽) (f₀ f₁ : ℚ) : R* :=
   fieldAdd (term (a₀ * b₀) (e₀ + f₀)) <|
   fieldAdd (term (a₀ * b₁) (e₀ + f₁)) <|
   fieldAdd (term (a₁ * b₀) (e₁ + f₀))
     (term (a₁ * b₁) (e₁ + f₁))
 
-def bernoulliVarianceNumerator (theta a : ℚ) : R* :=
+def bernoulliVarianceNumerator (theta a : 𝔽) : R* :=
   twoByTwoProduct theta a 0 (-1) (1 - theta) (-a) 0 (-1)
 
 /-- Exercise 15: the Bernoulli variance numerator has exactly the advertised
 constant coefficient. -/
-theorem contamination_variance_constant (theta a : ℚ) :
+theorem contamination_variance_constant (theta a : 𝔽) :
     coeffAt
         (bernoulliVarianceNumerator theta a) 0 =
       theta * (1 - theta) := by
@@ -50,7 +50,7 @@ theorem contamination_variance_constant (theta a : ℚ) :
     coeffAt_fieldAdd, coeffAt_term]
 
 /-- Exercise 15: exact first infinitesimal coefficient. -/
-theorem contamination_variance_linear (theta a : ℚ) :
+theorem contamination_variance_linear (theta a : 𝔽) :
     coeffAt
         (bernoulliVarianceNumerator theta a) (-1) =
       a * (1 - 2 * theta) := by
@@ -59,7 +59,7 @@ theorem contamination_variance_linear (theta a : ℚ) :
   ring
 
 /-- Exercise 15: exact second infinitesimal coefficient. -/
-theorem contamination_variance_quadratic (theta a : ℚ) :
+theorem contamination_variance_quadratic (theta a : 𝔽) :
     coeffAt
         (bernoulliVarianceNumerator theta a) (-2) =
       -a ^ 2 := by
@@ -72,7 +72,7 @@ theorem contamination_variance_quadratic (theta a : ℚ) :
 the variance expansion of Exercise 15.  This is standard scalar division,
 not the general `HyperList` inverse. -/
 theorem contamination_sample_mean_coefficients
-    (theta a n : ℚ) (_hn : n ≠ 0) :
+    (theta a n : 𝔽) (_hn : n ≠ 0) :
     let numerator := bernoulliVarianceNumerator theta a
     (coeffAt numerator 0 / n,
       coeffAt numerator (-1) / n,
@@ -223,16 +223,16 @@ theorem poisson_standard_coefficient {K : Type*} [Field K]
 
 /-- The second-order Taylor polynomial for the success log factor, represented
 at epsilon-orders `-1/2` and `-1`. -/
-def successLogQuadratic (theta h : ℚ) : R* :=
+def successLogQuadratic (theta h : 𝔽) : R* :=
   fieldAdd (term (h / theta) (-1 / 2))
     (term (-(h ^ 2) / (2 * theta ^ 2)) (-1))
 
 /-- The corresponding failure log factor. -/
-def failureLogQuadratic (theta h : ℚ) : R* :=
+def failureLogQuadratic (theta h : 𝔽) : R* :=
   fieldAdd (term (-h / (1 - theta)) (-1 / 2))
     (term (-(h ^ 2) / (2 * (1 - theta) ^ 2)) (-1))
 
-def lanQuadraticLogRatio (theta h z sigma : ℚ) : R* :=
+def lanQuadraticLogRatio (theta h z sigma : 𝔽) : R* :=
   fieldAdd
     (twoByTwoProduct theta (z * sigma) 1 (1 / 2)
       (h / theta) (-(h ^ 2) / (2 * theta ^ 2)) (-1 / 2) (-1))
@@ -242,7 +242,7 @@ def lanQuadraticLogRatio (theta h z sigma : ℚ) : R* :=
 
 /-- The potentially infinite order-`sqrt(omega)` terms cancel exactly. -/
 theorem lan_sqrtOmega_cancellation
-    (theta h z sigma : ℚ) (htheta : theta ≠ 0)
+    (theta h z sigma : 𝔽) (htheta : theta ≠ 0)
     (hone : 1 - theta ≠ 0) :
     coeffAt (lanQuadraticLogRatio theta h z sigma) (1 / 2) = 0 := by
   norm_num [lanQuadraticLogRatio, twoByTwoProduct,
@@ -253,7 +253,7 @@ theorem lan_sqrtOmega_cancellation
 /-- The finite coefficient of the quadratic LAN calculation.  The relation
 `sigma^2=theta*(1-theta)` is passed explicitly; no square-root API is faked. -/
 theorem lan_finite_coefficient
-    (theta h z sigma : ℚ) (htheta : theta ≠ 0)
+    (theta h z sigma : 𝔽) (htheta : theta ≠ 0)
     (hone : 1 - theta ≠ 0) (hsigma : sigma ≠ 0)
     (hsigma_sq : sigma ^ 2 = theta * (1 - theta)) :
     coeffAt (lanQuadraticLogRatio theta h z sigma) 0 =
@@ -267,7 +267,7 @@ theorem lan_finite_coefficient
 /-- Honest boundary for a future logarithmic remainder proof: if the omitted
 remainder has zero standard coefficient, it does not change the LAN result. -/
 theorem lan_with_remainder_interface
-    (quadratic remainder : R*) (answer : ℚ)
+    (quadratic remainder : R*) (answer : 𝔽)
     (hquadratic : coeffAt quadratic 0 = answer)
     (hremainder : coeffAt remainder 0 = 0) :
     coeffAt (fieldAdd quadratic remainder) 0 = answer := by

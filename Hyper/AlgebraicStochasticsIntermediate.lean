@@ -85,7 +85,8 @@ infinitesimal resolution, not merely after taking shadows. -/
 theorem coordinate_events_independent :
     independentAnd rowProbability rowProbability = pointProbability := by
   rw [coordinate_slice_probability, coordinate_intersection_probability]
-  change fieldMul (monomial 1 (-1)) (monomial 1 (-1)) = monomial 1 (-2)
+  rw [show (ε : R*) = monomial 1 (-1) from (monomial_of_ne one_ne_zero).symm]
+  show fieldMul (monomial 1 (-1)) (monomial 1 (-1)) = monomial 1 (-2)
   rw [monomial_mul one_ne_zero one_ne_zero]
   norm_num
 
@@ -129,10 +130,7 @@ theorem diagonal_conditioned_on_union :
   norm_num only
   rw [monomial_mul one_ne_zero (by norm_num : (1 / 2 : 𝔽) ≠ 0)]
   congr 2
-  · rw [div_eq_mul_inv, one_mul]
-    change Rat.inv 2 = Rat.inv 2
-    rfl
-  · norm_num
+  all_goals norm_num
 
 /-! ### Exercise 11: rare Bernoulli moments -/
 
@@ -164,7 +162,7 @@ theorem rare_bernoulli_variance {c : 𝔽} (hc : c ≠ 0) :
   unfold bernoulliVariance rareChance
   rw [monomial_mul hc hc]
   congr 4
-  · ring
+  · simp [npowRec]
   · norm_num
 
 /-! ### Exercise 12: an infinite payoff on a rare event -/
@@ -204,8 +202,8 @@ theorem rare_payoff_variance {c : 𝔽} (hc : c ≠ 0) :
   unfold rarePayoffVariance
   rw [rare_payoff_second_moment hc, rare_payoff_mean hc]
   have hone : fieldMul one one = one := by
-    change fieldMul (monomial 1 0) (monomial 1 0) = monomial 1 0
-    rw [monomial_mul one_ne_zero one_ne_zero]
+    rw [show one = monomial 1 0 from (monomial_of_ne one_ne_zero).symm,
+      monomial_mul one_ne_zero one_ne_zero]
     norm_num
   rw [hone]
 

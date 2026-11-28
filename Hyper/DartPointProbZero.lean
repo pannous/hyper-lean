@@ -38,11 +38,11 @@ lemma embedQ_inv {r : 𝔽} (_h : r ≠ 0) : (embedQ r)⁻¹ = embedQ r⁻¹ := 
   simp
 
 lemma embedQ_mul_epsilon {r : 𝔽} (h : r ≠ 0) : embedQ r * ε = ([(r, -1)] : R*) := by
-  show normalize (([(r, 0)] : List (𝔽 × 𝔽)).product [(1, -1)] |>.map _) = _
+  show normalize (([(r, 0)] : List (𝔽 × ℰ)).product [(1, -1)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, h]
 
 lemma epsilon_sq_eq : ε * ε = ([(1, -2)] : R*) := by
-  show normalize (([(1, -1)] : List (𝔽 × 𝔽)).product [(1, -1)] |>.map _) = _
+  show normalize (([(1, -1)] : List (𝔽 × ℰ)).product [(1, -1)] |>.map _) = _
   norm_num [normalize, simplify, mergeAdjacent, List.product]
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -50,27 +50,27 @@ lemma epsilon_sq_eq : ε * ε = ([(1, -2)] : R*) := by
 -- ═══════════════════════════════════════════════════════════════════════════
 
 /-- Probability of one specified grid outcome among `A·ω²` outcomes. -/
-def pointProbability (A : ℚ) : R* := (ε * ε) * (embedQ A)⁻¹
+def pointProbability (A : 𝔽) : R* := (ε * ε) * (embedQ A)⁻¹
 
 /-- Probability of a line containing `L·ω` grid outcomes among `A·ω²`. -/
-def lineProbability (L A : ℚ) : R* := (embedQ L * ε) * (embedQ A)⁻¹
+def lineProbability (L A : 𝔽) : R* := (embedQ L * ε) * (embedQ A)⁻¹
 
-lemma pointProbability_eq {A : ℚ} (hA : A ≠ 0) :
+lemma pointProbability_eq {A : 𝔽} (hA : A ≠ 0) :
     pointProbability A = ([(A⁻¹, -2)] : R*) := by
   show (ε * ε) * (embedQ A)⁻¹ = _
   rw [epsilon_sq_eq, embedQ_inv hA]
-  show normalize (([(1, -2)] : List (𝔽 × 𝔽)).product [(A⁻¹, 0)] |>.map _) = _
+  show normalize (([(1, -2)] : List (𝔽 × ℰ)).product [(A⁻¹, 0)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, inv_ne_zero hA]
 
-lemma lineProbability_eq {L A : ℚ} (hL : L ≠ 0) (hA : A ≠ 0) :
+lemma lineProbability_eq {L A : 𝔽} (hL : L ≠ 0) (hA : A ≠ 0) :
     lineProbability L A = ([(L * A⁻¹, -1)] : R*) := by
   show (embedQ L * ε) * (embedQ A)⁻¹ = _
   rw [embedQ_mul_epsilon hL, embedQ_inv hA]
-  show normalize (([(L, -1)] : List (𝔽 × 𝔽)).product [(A⁻¹, 0)] |>.map _) = _
+  show normalize (([(L, -1)] : List (𝔽 × ℰ)).product [(A⁻¹, 0)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, mul_ne_zero hL (inv_ne_zero hA)]
 
 /-- The point formula is derived from one favorable outcome among `A·ω²`. -/
-theorem pointProbability_from_counts {A : ℚ} (hA : A ≠ 0) :
+theorem pointProbability_from_counts {A : 𝔽} (hA : A ≠ 0) :
     pointProbability A = probability ⟨1, 0⟩ ⟨⟨A, 2⟩, hA⟩ := by
   rw [pointProbability_eq hA]
   unfold probability
@@ -78,7 +78,7 @@ theorem pointProbability_from_counts {A : ℚ} (hA : A ≠ 0) :
   simp [monomial, inv_ne_zero hA]
 
 /-- The line formula is derived from `L·ω` favorable outcomes among `A·ω²`. -/
-theorem lineProbability_from_counts {L A : ℚ} (hL : L ≠ 0) (hA : A ≠ 0) :
+theorem lineProbability_from_counts {L A : 𝔽} (hL : L ≠ 0) (hA : A ≠ 0) :
     lineProbability L A = probability ⟨L, 1⟩ ⟨⟨A, 2⟩, hA⟩ := by
   rw [lineProbability_eq hL hA]
   unfold probability
@@ -93,8 +93,8 @@ theorem lineProbability_from_counts {L A : ℚ} (hL : L ≠ 0) (hA : A ≠ 0) :
 
 /-- A point has positive hyperreal probability although its standard
     coefficient is zero. -/
-theorem point_prob_pos {A : ℚ} (hA : 0 < A) : 0 < pointProbability A := by
-  have hAi : (0:ℚ) < A⁻¹ := inv_pos.mpr hA
+theorem point_prob_pos {A : 𝔽} (hA : 0 < A) : 0 < pointProbability A := by
+  have hAi : (0:𝔽) < A⁻¹ := inv_pos.mpr hA
   have hab : (0 : R*) - pointProbability A = ([(-A⁻¹, -2)] : R*) := by
     rw [pointProbability_eq hA.ne']
     show Sub.sub (0 : R*) ([(A⁻¹, -2)] : R*) = _
@@ -104,9 +104,9 @@ theorem point_prob_pos {A : ℚ} (hA : 0 < A) : 0 < pointProbability A := by
   exact lt_of_lead_single hab (neg_neg_of_pos hAi)
 
 /-- A line segment also has positive hyperreal probability. -/
-theorem line_prob_pos {L A : ℚ} (hL : 0 < L) (hA : 0 < A) :
+theorem line_prob_pos {L A : 𝔽} (hL : 0 < L) (hA : 0 < A) :
     0 < lineProbability L A := by
-  have hLA : (0:ℚ) < L * A⁻¹ := mul_pos hL (inv_pos.mpr hA)
+  have hLA : (0:𝔽) < L * A⁻¹ := mul_pos hL (inv_pos.mpr hA)
   have hab : (0 : R*) - lineProbability L A = ([(-(L * A⁻¹), -1)] : R*) := by
     rw [lineProbability_eq hL.ne' hA.ne']
     show Sub.sub (0 : R*) ([(L * A⁻¹, -1)] : R*) = _
@@ -117,10 +117,10 @@ theorem line_prob_pos {L A : ℚ} (hL : 0 < L) (hA : 0 < A) :
 
 /-- The line is *strictly more probable* than the point: ε (order -1) beats
     ε² (order -2) — higher order dominates in the hyperreal order. -/
-theorem point_lt_line {L A : ℚ} (hL : 0 < L) (hA : 0 < A) :
+theorem point_lt_line {L A : 𝔽} (hL : 0 < L) (hA : 0 < A) :
     pointProbability A < lineProbability L A := by
-  have hAi : (0:ℚ) < A⁻¹ := inv_pos.mpr hA
-  have hLA : (0:ℚ) < L * A⁻¹ := mul_pos hL hAi
+  have hAi : (0:𝔽) < A⁻¹ := inv_pos.mpr hA
+  have hLA : (0:𝔽) < L * A⁻¹ := mul_pos hL hAi
   have hab : pointProbability A - lineProbability L A
       = ([(-(L * A⁻¹), -1), (A⁻¹, -2)] : R*) := by
     rw [pointProbability_eq hA.ne', lineProbability_eq hL.ne' hA.ne']
@@ -132,17 +132,17 @@ theorem point_lt_line {L A : ℚ} (hL : 0 < L) (hA : 0 < A) :
   exact lt_of_lead_pair hab (by norm_num) (neg_ne_zero.mpr hLA.ne') hAi.ne' (neg_neg_of_pos hLA)
 
 /-- The standard coefficient of both probabilities is 0. -/
-theorem point_prob_standard_zero {A : ℚ} (hA : A ≠ 0) :
+theorem point_prob_standard_zero {A : 𝔽} (hA : A ≠ 0) :
     st (pointProbability A) = 0 := by
   rw [pointProbability_eq hA]
-  show simplify (List.filter (fun p => p.2 = 0) ([(A⁻¹, -2)] : List (𝔽 × 𝔽))) = _
+  show simplify (List.filter (fun p => p.2 = 0) ([(A⁻¹, -2)] : List (𝔽 × ℰ))) = _
   norm_num [simplify, mergeAdjacent]
   rfl
 
-theorem line_prob_standard_zero {L A : ℚ} (hL : L ≠ 0) (hA : A ≠ 0) :
+theorem line_prob_standard_zero {L A : 𝔽} (hL : L ≠ 0) (hA : A ≠ 0) :
     st (lineProbability L A) = 0 := by
   rw [lineProbability_eq hL hA]
-  show simplify (List.filter (fun p => p.2 = 0) ([(L * A⁻¹, -1)] : List (𝔽 × 𝔽))) = _
+  show simplify (List.filter (fun p => p.2 = 0) ([(L * A⁻¹, -1)] : List (𝔽 × ℰ))) = _
   norm_num [simplify, mergeAdjacent]
   rfl
 

@@ -20,7 +20,17 @@ abbrev PiE := ComputableFractionAttempt.Fraction
 def pi : PiE := ComputablePiEOrder.pi
 def e : PiE := ComputablePiEOrder.e
 
-/- Change this to `PiE` to select the computable `ℚ(π,e)` representation. -/
+/- The active coefficient field: computable `ℚ(π,e)`. To go back to plain
+`ℚ`, set `Active := Rational` and `toReal := Rat.castHom ℝ` (then
+`toReal_lt_toReal` is `Rat.cast_lt`). -/
 abbrev Active := PiE
+
+/-- Real reading of the active coefficients: an order-embedding ring hom.
+    For `PiE` it rests on the axiom that π and e are algebraically independent. -/
+noncomputable def toReal : Active →+* ℝ := ComputableFractionAttempt.fractionToRealHom
+
+theorem toReal_lt_toReal {a b : Active} : toReal a < toReal b ↔ a < b := Iff.rfl
+
+theorem toReal_injective : Function.Injective toReal := toReal.injective
 
 end CoefficientBackend

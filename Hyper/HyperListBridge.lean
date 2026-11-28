@@ -14,10 +14,13 @@ noncomputable section
 namespace HyperListBridge
 open Filter HyperAlgebraic HyperListSemantics Hypers
 
+/-- Real reading of a coefficient (an order-embedding ring hom). -/
+local notation "κ" => CoefficientBackend.toReal
+
 /-! ### Rational-power Laurent expressions as germs -/
 
 /-- `c·ω^q` read at `s`. -/
-def termValue (c q : ℚ) (s : ℝ) : ℝ := c * s ^ (q : ℝ)
+def termValue (c : 𝔽) (q : ℚ) (s : ℝ) : ℝ := κ c * s ^ (q : ℝ)
 
 /-- A list read at `s`: the sum of its terms. -/
 def listValue (xs : HyperList) (s : ℝ) : ℝ := (xs.map fun p => termValue p.1 p.2 s).sum
@@ -31,13 +34,13 @@ def powerGerm : Multiplicative ℚ →* Germs where
     exact Germ.coe_eq.mpr ((eventually_gt_atTop 0).mono fun s hs => by
       simp [Real.rpow_add hs])
 
-def coefficientGerm : ℚ →+* Germs :=
-  (Germ.coeRingHom atTop).comp ((Pi.constRingHom ℝ ℝ).comp (Rat.castHom ℝ))
+def coefficientGerm : 𝔽 →+* Germs :=
+  (Germ.coeRingHom atTop).comp ((Pi.constRingHom ℝ ℝ).comp κ)
 
 def laurentGerm : Laurent →+* Germs :=
   AddMonoidAlgebra.liftNCRingHom coefficientGerm powerGerm fun _ _ => Commute.all _ _
 
-theorem laurentGerm_single (q c : ℚ) :
+theorem laurentGerm_single (q : ℚ) (c : 𝔽) :
     laurentGerm (AddMonoidAlgebra.single q c) = ↑(termValue c q) := by
   change AddMonoidAlgebra.liftNC _ _ _ = _
   rw [AddMonoidAlgebra.liftNC_single]
@@ -69,11 +72,11 @@ theorem coe_omega_zpow (p : ℤ) :
     rw [zpow_negSucc, coe_inv, SubmonoidClass.coe_pow, coe_omega, ← Germ.coe_pow, ← Germ.coe_inv]
     congr 1
 
-theorem termValue_mem (c q : ℚ) : (↑(termValue c q) : Germs) ∈ subring := by
+theorem termValue_mem (c : 𝔽) (q : ℚ) : (↑(termValue c q) : Germs) ∈ subring := by
   refine ⟨⟨termValue c q, rfl, (eventually_gt_atTop 0).mono fun s hs =>
     continuousAt_const.mul (Real.continuousAt_rpow_const _ _ (Or.inl hs.ne'))⟩, ?_⟩
   have hpow : (↑(termValue c q) : Germs) ^ q.den =
-      ((ofReal ((c : ℝ) ^ q.den) * HyperAlgebraic.omega ^ q.num : Number) : Germs) := by
+      ((ofReal ((κ c) ^ q.den) * HyperAlgebraic.omega ^ q.num : Number) : Germs) := by
     rw [← Germ.coe_pow, Subring.coe_mul, coe_omega_zpow]
     change _ = ((ofBase (RatFunc.C _) : Number) : Germs) * _
     rw [coe_const, ← Germ.coe_mul]
@@ -133,9 +136,9 @@ theorem toNumber_simplify (x : HyperList) : toNumber (simplify x) = toNumber x :
 
 /-! ### The leading term decides the sign -/
 
-theorem listValue_cons_factor (r e : ℚ) (rest : HyperList) {s : ℝ} (hs : 0 < s) :
+theorem listValue_cons_factor (r : 𝔽) (e : ℚ) (rest : HyperList) {s : ℝ} (hs : 0 < s) :
     listValue ((r, e) :: rest) s =
-      s ^ (e : ℝ) * (r + (rest.map fun p => (p.1 : ℝ) * s ^ ((p.2 : ℝ) - e)).sum) := by
+      s ^ (e : ℝ) * (κ r + (rest.map fun p => κ p.1 * s ^ ((p.2 : ℝ) - e)).sum) := by
   simp only [listValue, termValue, List.map_cons, List.sum_cons, mul_add, ← List.sum_map_mul_left]
   congr 1
   · ring
@@ -143,25 +146,25 @@ theorem listValue_cons_factor (r e : ℚ) (rest : HyperList) {s : ℝ} (hs : 0 <
     refine List.map_congr_left fun p _ => ?_
     rw [mul_left_comm, ← Real.rpow_add hs, add_sub_cancel]
 
-theorem sign_ratCast (r : ℚ) : SignType.sign (r : ℝ) = SignType.sign r := by
+theorem sign_coefficient (r : 𝔽) : SignType.sign (κ r) = SignType.sign r := by
   rcases lt_trichotomy r 0 with h | h | h
-  · rw [sign_neg h, sign_neg (by exact_mod_cast h)]
+  · rw [sign_neg h, sign_neg (by simpa using CoefficientBackend.toReal_lt_toReal.mpr h)]
   · simp [h]
-  · rw [sign_pos h, sign_pos (by exact_mod_cast h)]
+  · rw [sign_pos h, sign_pos (by simpa using CoefficientBackend.toReal_lt_toReal.mpr h)]
 
-theorem eventually_sign_listValue {r e : ℚ} {rest : HyperList} (hr : r ≠ 0)
+theorem eventually_sign_listValue {r : 𝔽} {e : ℚ} {rest : HyperList} (hr : r ≠ 0)
     (hlower : ∀ p, List.Mem p rest → p.2 < e) :
     ∀ᶠ s in atTop, SignType.sign (listValue ((r, e) :: rest) s) = SignType.sign r := by
-  have hlimit : Tendsto (fun s : ℝ => (r : ℝ) + (rest.map fun p => (p.1 : ℝ) *
-      s ^ ((p.2 : ℝ) - e)).sum) atTop (nhds (r : ℝ)) := by
+  have hlimit : Tendsto (fun s : ℝ => κ r + (rest.map fun p => κ p.1 *
+      s ^ ((p.2 : ℝ) - e)).sum) atTop (nhds (κ r)) := by
     have hterms := tendsto_list_sum (l := rest) (x := atTop)
-      (f := fun p (s : ℝ) => (p.1 : ℝ) * s ^ ((p.2 : ℝ) - e)) (a := fun _ => 0) fun p hp => by
+      (f := fun p (s : ℝ) => κ p.1 * s ^ ((p.2 : ℝ) - e)) (a := fun _ => 0) fun p hp => by
         have hneg : 0 < (e : ℝ) - p.2 := by exact_mod_cast sub_pos.mpr (hlower p hp)
-        simpa [neg_sub] using (tendsto_rpow_neg_atTop hneg).const_mul (p.1 : ℝ)
+        simpa [neg_sub] using (tendsto_rpow_neg_atTop hneg).const_mul (κ p.1)
     simpa using tendsto_const_nhds.add hterms
-  have hr' : (r : ℝ) ≠ 0 := by exact_mod_cast hr
-  have hinner : ∀ᶠ s in atTop, SignType.sign ((r : ℝ) + (rest.map fun p => (p.1 : ℝ) *
-      s ^ ((p.2 : ℝ) - e)).sum) = SignType.sign (r : ℝ) := by
+  have hr' : κ r ≠ 0 := (map_ne_zero κ).mpr hr
+  have hinner : ∀ᶠ s in atTop, SignType.sign (κ r + (rest.map fun p => κ p.1 *
+      s ^ ((p.2 : ℝ) - e)).sum) = SignType.sign (κ r) := by
     rcases lt_or_gt_of_ne hr' with hneg | hpos
     · filter_upwards [hlimit.eventually (eventually_lt_nhds hneg)] with s hs
       rw [sign_neg hs, sign_neg hneg]
@@ -169,7 +172,7 @@ theorem eventually_sign_listValue {r e : ℚ} {rest : HyperList} (hr : r ≠ 0)
       rw [sign_pos hs, sign_pos hpos]
   filter_upwards [hinner, eventually_gt_atTop 0] with s hs hpos
   rw [listValue_cons_factor r e rest hpos, sign_mul, hs, sign_pos (Real.rpow_pos_of_pos hpos _),
-    one_mul, sign_ratCast]
+    one_mul, sign_coefficient]
 
 /-- `leadSign` (sign of the highest-order term of the canonical form) is the sign in `Number`. -/
 theorem leadSign_cases (x : HyperList) :
