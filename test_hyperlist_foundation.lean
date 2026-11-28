@@ -29,10 +29,10 @@ theorem rational_orders_multiply :
   rw [Hypers.coeffAt_mul]
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
     Hypers.coeffAt_cons, Hypers.coeffAt_nil]
-  by_cases h : (-1 : ℚ) = e
+  by_cases h : (-1 : CoefficientBackend.Active) = e
   · subst e
     norm_num
-  · have h' : (-1/2 : ℚ) ≠ e - (-1/2) := by intro hc; apply h; linarith
+  · have h' : (-1/2 : CoefficientBackend.Active) ≠ e - (-1/2) := by intro hc; apply h; linarith
     simp [h, h']
 
 /-- Reciprocating each monomial in a mixed sum is not a field inverse. -/
