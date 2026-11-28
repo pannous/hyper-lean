@@ -107,7 +107,9 @@ def merge (x y : PiEField) : PiEField := if x = [] then y else if y = [] then x 
 
 instance : Zero PiEField := ⟨([] : PiEField)⟩
 instance : One PiEField := ⟨[(1, 0, 0)]⟩
-instance {n : ℕ} : OfNat PiEField n := ⟨[(n, 0, 0)]⟩
+/-- Numerals in canonical form: the literal `0` must be `[]`, not the
+    non-canonical `[(0, 0, 0)]` (which made `π - π = 0` false). -/
+instance {n : ℕ} : OfNat PiEField n := ⟨if n = 0 then [] else [(n, 0, 0)]⟩
 instance : Add PiEField := ⟨merge⟩
 instance : Neg PiEField := ⟨fun x => x.map (fun (r, e) => (-r, e))⟩
 instance : Sub PiEField := ⟨fun x y => x + -y⟩
