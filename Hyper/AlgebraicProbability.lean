@@ -17,18 +17,18 @@ namespace AlgebraicProbability
 /-- Equality of algebraic values, expressed without relying on raw list order
 or on the aspirational `Field R*` instance. -/
 def AlgebraicallyEqual (x y : R*) : Prop :=
-  ∀ order : ℚ, coeffAt x order = coeffAt y order
+  ∀ order : ℰ, coeffAt x order = coeffAt y order
 
 infix:50 " ≡ₐ " => AlgebraicallyEqual
 
 /-- A canonical monomial `coefficient * omega^order`. -/
-def monomial (coefficient : 𝔽) (order : ℚ) : R* :=
+def monomial (coefficient : 𝔽) (order : ℰ) : R* :=
   if coefficient = 0 then 0 else [(coefficient, order)]
 
-@[simp] theorem monomial_zero (order : ℚ) : monomial 0 order = 0 := by
+@[simp] theorem monomial_zero (order : ℰ) : monomial 0 order = 0 := by
   simp [monomial]
 
-theorem monomial_of_ne {coefficient : 𝔽} {order : ℚ}
+theorem monomial_of_ne {coefficient : 𝔽} {order : ℰ}
     (h : coefficient ≠ 0) :
     monomial coefficient order = ([(coefficient, order)] : R*) := by
   simp [monomial, h]
@@ -46,14 +46,14 @@ theorem monomial_of_ne {coefficient : 𝔽} {order : ℚ}
 count; negative `order` records finer-than-unit rarity. -/
 structure Count where
   coefficient : 𝔽
-  order : ℚ
+  order : ℰ
 deriving DecidableEq, Repr
 
 namespace Count
 
 def value (count : Count) : R* := monomial count.coefficient count.order
 
-@[simp] theorem value_mk (coefficient : 𝔽) (order : ℚ) :
+@[simp] theorem value_mk (coefficient : 𝔽) (order : ℰ) :
     (Count.mk coefficient order).value = monomial coefficient order := rfl
 
 end Count
@@ -67,7 +67,7 @@ namespace NonzeroCount
 
 def value (count : NonzeroCount) : R* := count.toCount.value
 
-@[simp] theorem value_mk (coefficient : 𝔽) (order : ℚ) (h : coefficient ≠ 0) :
+@[simp] theorem value_mk (coefficient : 𝔽) (order : ℰ) (h : coefficient ≠ 0) :
     (NonzeroCount.mk ⟨coefficient, order⟩ h).value = monomial coefficient order := rfl
 
 def reciprocalValue (count : NonzeroCount) : R* :=
@@ -99,12 +99,12 @@ def expectation : List (R* × R*) → R*
   | (value, chance) :: rest =>
       fieldAdd (fieldMul value chance) (expectation rest)
 
-theorem monomial_mul {c d : 𝔽} {i j : ℚ}
+theorem monomial_mul {c d : 𝔽} {i j : ℰ}
     (hc : c ≠ 0) (hd : d ≠ 0) :
     fieldMul (monomial c i) (monomial d j) = monomial (c * d) (i + j) := by
   rw [monomial_of_ne hc, monomial_of_ne hd,
     monomial_of_ne (mul_ne_zero hc hd)]
-  show normalize (([(c, i)] : List (𝔽 × ℚ)).product [(d, j)] |>.map _) = _
+  show normalize (([(c, i)] : List (𝔽 × ℰ)).product [(d, j)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, mul_ne_zero hc hd]
 
 /-- The computational ratio agrees with multiplication by the exact reciprocal
@@ -118,7 +118,6 @@ theorem probability_eq_ratio (favorable : Count) (total : NonzeroCount)
   unfold probability Count.value NonzeroCount.reciprocalValue
   rw [monomial_mul hf (inv_ne_zero ht)]
   congr 2
-  ring
 
 /-- The whole sample space normalizes to probability one. -/
 theorem probability_total (total : NonzeroCount) :
@@ -130,7 +129,7 @@ theorem probability_total (total : NonzeroCount) :
   rw [horder, monomial_one_zero]
 
 /-- Zero favorable outcomes have probability zero for every valid total. -/
-theorem probability_zero (order : ℚ) (total : NonzeroCount) :
+theorem probability_zero (order : ℰ) (total : NonzeroCount) :
     probability ⟨0, order⟩ total = zero := by
   unfold probability monomial
   simp only [zero_mul]
@@ -146,12 +145,12 @@ theorem count_mul_reciprocal (count : NonzeroCount) :
   have hi : i + -i = 0 := by ring
   rw [hi, monomial_one_zero]
 
-theorem coeffAt_fieldNeg (p : R*) (order : ℚ) :
+theorem coeffAt_fieldNeg (p : R*) (order : ℰ) :
     coeffAt (fieldNeg p) order = -coeffAt p order := by
   unfold fieldNeg normalize
   rw [coeffAt_simplify, coeffAt_neg_map]
 
-theorem coeffAt_one (order : ℚ) :
+theorem coeffAt_one (order : ℰ) :
     coeffAt one order = if order = 0 then 1 else 0 := by
   by_cases h : order = 0
   · simp [one, coeffAt_cons, coeffAt_nil, h]
@@ -159,7 +158,7 @@ theorem coeffAt_one (order : ℚ) :
     simp [one, coeffAt_cons, coeffAt_nil, h, h']
 
 /-- Coefficient-level complement law, valid for arbitrary raw HyperLists. -/
-theorem coeffAt_complement (p : R*) (order : ℚ) :
+theorem coeffAt_complement (p : R*) (order : ℰ) :
     coeffAt (complement p) order =
       (if order = 0 then 1 else 0) - coeffAt p order := by
   unfold complement
@@ -173,7 +172,7 @@ theorem event_complement_partition (p : R*) :
   rw [coeffAt_fieldAdd, coeffAt_complement, coeffAt_one]
   ring
 
-theorem independentAnd_coeff (p q : R*) (order : ℚ) :
+theorem independentAnd_coeff (p q : R*) (order : ℰ) :
     coeffAt (independentAnd p q) order =
       (p.map (fun term => term.1 * coeffAt q (order - term.2))).sum := by
   exact coeffAt_mul p q order

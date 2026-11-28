@@ -16,7 +16,7 @@ namespace Hypers
 section HyperLists
 notation "𝔽" => CoefficientBackend.Active
 /-- ε/ω exponents remain rational regardless of the coefficient backend. -/
-notation "ℰ" => ℚ
+notation "ℰ" => 𝔽
 def Comps := List (𝔽 × ℰ)
 @[instance_reducible] def HyperList : Type := List (𝔽 × ℰ)
 
@@ -204,36 +204,28 @@ instance : HDiv R* R* R* where
 instance : HDiv 𝔽 R* R* where
   hDiv x y := x • y⁻¹
 
+/-- Parenthesize a compound value such as `π - e` or `1/2`. -/
+private def atomString (s : String) : String :=
+  if s.contains ' ' || s.contains '/' then s!"({s})" else s
+
+/-- `ω^q` for `q > 0`, `ε^(-q)` for `q < 0`, with the usual squares spelled out. -/
+private def powerString (q : ℰ) : String :=
+  if q = 1 then "ω" else if q = 2 then "ω²" else if q = -1 then "ε" else if q = -2 then "ε²"
+  else if 0 < q then s!"ω^{atomString (toString q)}" else s!"ε^{atomString (toString (-q))}"
+
+/-- `c·ω^q`, omitting a unit coefficient. -/
+private def termString (c : 𝔽) (q : ℰ) : String :=
+  if q = 0 then toString c
+  else if c = 1 then powerString q
+  else s!"{atomString (toString c)}{powerString q}"
+
 instance : ToString R* where
   toString f :=
-    let terms := simplify f
-    let (constants, exponentials) := terms.partition (λ (_, e) => e = 0)
-    let constSum := constants.foldl (λ acc (c, _) => acc + c) (0:𝔽)
-    if terms == [] then "0" else
-    let expStr := exponentials.map (λ (c, e) =>
-      if c = 0 ∧ e = 0 then "0"
-      else
-      if c = 1 then
-        if e = 1 then "ω"
-        else if e = 2 then "ω²"
-        else if e = -1 then "ε"
-        else if e = -2 then "ε²"
-        else if e > 1 then s!"ω^{e}"
-        else if e < -1 then s!"ε^{e}"
-        else "0"
-      else
-      if e = 1 then s!"{c}ω"
-      else if e = 2 then s!"{c}ω²"
-      else if e = -1 then s!"{c}ε"
-      else if e = -2 then s!"{c}ε²"
-      else if e > 1 then s!"{c}ω^{e}"
-      else if e < -1 then s!"{c}ε^{e}"
-      else s!"0"
-    ) |>.intersperse " + " --
-      |>.foldl String.append ""
-    if constSum = 0 then expStr
-    else if expStr = "" then toString constSum
-    else s!"{constSum} + {expStr}"
+    match simplify f with
+    | [] => "0"
+    | terms =>
+      let (constants, others) := terms.partition (λ (_, e) => e = 0)
+      " + ".intercalate ((constants ++ others).map fun (c, q) => termString c q)
 
 instance : Repr R* where
   reprPrec f _ := if debugMode then List.toString f else toString f

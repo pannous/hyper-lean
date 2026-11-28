@@ -20,12 +20,12 @@ namespace AlgebraicStochasticsIntermediate
 
 open AlgebraicProbability
 
-private theorem coeffAt_monomial {c : 𝔽} {i order : ℚ} (hc : c ≠ 0) :
+private theorem coeffAt_monomial {c : 𝔽} {i order : ℰ} (hc : c ≠ 0) :
     coeffAt (monomial c i) order = if i = order then c else 0 := by
   rw [monomial_of_ne hc, coeffAt_cons, coeffAt_nil]
   simp
 
-private theorem fieldNeg_monomial {c : 𝔽} {i : ℚ} (hc : c ≠ 0) :
+private theorem fieldNeg_monomial {c : 𝔽} {i : ℰ} (hc : c ≠ 0) :
     fieldNeg (monomial c i) = monomial (-c) i := by
   rw [monomial_of_ne hc, monomial_of_ne (neg_ne_zero.mpr hc)]
   simp [fieldNeg, normalize, simplify, mergeAdjacent, neg_ne_zero.mpr hc]
@@ -267,11 +267,11 @@ theorem uniform_grid_second_moment_correction :
   · subst order; norm_num
   by_cases h2 : order = -2
   · subst order; norm_num
-  have hshift0 : (0 : ℚ) ≠ order + 1 := by
+  have hshift0 : (0 : ℰ) ≠ order + 1 := by
     intro h
     apply h1
     linarith
-  have hshift1 : (-1 : ℚ) ≠ order + 1 := by
+  have hshift1 : (-1 : ℰ) ≠ order + 1 := by
     intro h
     apply h2
     linarith
@@ -293,11 +293,11 @@ theorem uniform_grid_variance_correction :
   · subst order; norm_num
   by_cases h2 : order = -2
   · subst order; norm_num
-  have hshift0 : (0 : ℚ) ≠ order + 1 := by
+  have hshift0 : (0 : ℰ) ≠ order + 1 := by
     intro h
     apply h1
     linarith
-  have hshift1 : (-1 : ℚ) ≠ order + 1 := by
+  have hshift1 : (-1 : ℰ) ≠ order + 1 := by
     intro h
     apply h2
     linarith
@@ -331,7 +331,7 @@ theorem collision_variance_standard_finite (n : ℕ) :
   · rw [hpair]
     simp [monomial, oneMinusEpsilon]
     change (0 : 𝔽) =
-      (List.map (fun p : 𝔽 × ℚ => p.1 *
+      (List.map (fun p : 𝔽 × ℰ => p.1 *
         coeffAt [(1, 0), (-1, -1)] (order - p.2)) []).sum
     simp
   · rw [monomial_of_ne hpair]
@@ -341,11 +341,11 @@ theorem collision_variance_standard_finite (n : ℕ) :
     · subst order; norm_num
     by_cases h2 : order = -2
     · subst order; norm_num
-    have hshift0 : (0 : ℚ) ≠ order + 1 := by
+    have hshift0 : (0 : ℰ) ≠ order + 1 := by
       intro h
       apply h1
       linarith
-    have hshift1 : (-1 : ℚ) ≠ order + 1 := by
+    have hshift1 : (-1 : ℰ) ≠ order + 1 := by
       intro h
       apply h2
       linarith

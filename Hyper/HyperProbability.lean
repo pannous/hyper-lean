@@ -33,7 +33,7 @@ def hpow (x : R*) : ℕ → R*
 
 lemma hpow_epsilon (n : ℕ) : hpow ε n = ([(1, -(n : ℰ))] : R*) := by
   induction n with
-  | zero => rfl
+  | zero => show ([(1, 0)] : R*) = _; simp
   | succ n ih =>
     show ε * hpow ε n = _
     rw [ih]

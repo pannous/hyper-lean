@@ -19,9 +19,9 @@ open AlgebraicProbability
 /-- A raw monomial.  Unlike `AlgebraicProbability.monomial`, this also keeps
 the zero-coefficient singleton; coefficient observations remain insensitive
 to that representational detail. -/
-def term (c : 𝔽) (e : ℚ) : R* := [(c, e)]
+def term (c : 𝔽) (e : ℰ) : R* := [(c, e)]
 
-@[simp] theorem coeffAt_term (c : 𝔽) (e order : ℚ) :
+@[simp] theorem coeffAt_term (c : 𝔽) (e order : ℰ) :
     coeffAt (term c e) order = if e = order then c else 0 := by
   simp [term, coeffAt_cons, coeffAt_nil]
 
@@ -31,7 +31,7 @@ def linearEpsilon (constant slope : 𝔽) : R* :=
 /-- Exact two-by-two convolution, kept explicit so it cannot accidentally use
 the backend's invalid general inverse. -/
 def twoByTwoProduct
-    (a₀ a₁ : 𝔽) (e₀ e₁ : ℚ) (b₀ b₁ : 𝔽) (f₀ f₁ : ℚ) : R* :=
+    (a₀ a₁ : 𝔽) (e₀ e₁ : ℰ) (b₀ b₁ : 𝔽) (f₀ f₁ : ℰ) : R* :=
   fieldAdd (term (a₀ * b₀) (e₀ + f₀)) <|
   fieldAdd (term (a₀ * b₁) (e₀ + f₁)) <|
   fieldAdd (term (a₁ * b₀) (e₁ + f₀))

@@ -145,8 +145,14 @@ def polyString (p : PolyNF) : String :=
   | [] => "0"
   | ts => (" + ".intercalate (ts.map termString)).replace " + -" " - "
 
+/-- `num/c` for a constant denominator `c`. -/
+def divideByConstant (num den : PolyNF) : Option PolyNF :=
+  match den.terms with
+  | [(c, 0, 0)] => some (normalize (num.terms.map fun t => (t.1 / c, t.2)))
+  | _ => none
+
 /-- Display only: shows the stored representative (not gcd-reduced). -/
-def fractionString : Fraction → String := ExactFraction.toStringWith polyString
+def fractionString : Fraction → String := ExactFraction.toStringWith polyString divideByConstant
 
 instance : ToString Fraction := ⟨fractionString⟩
 instance : Repr Fraction := ⟨fun x _ => fractionString x⟩

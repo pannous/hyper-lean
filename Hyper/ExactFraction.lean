@@ -338,13 +338,19 @@ theorem ofP_injective : Function.Injective (ofP : P → Frac P) := fun p q h =>
 /-! ### Display -/
 
 omit inst_decEq in
-private unsafe def stringImpl [DecidableEq P] (show' : P → String) (x : Frac P) : String :=
+private unsafe def stringImpl [DecidableEq P] (show' : P → String)
+    (divideByConstant : P → P → Option P) (x : Frac P) : String :=
   let a : Rep P := Quot.unquot x
-  if a.den = 1 then show' a.num else s!"({show' a.num})/({show' a.den})"
+  if a.den = 1 then show' a.num else
+  match divideByConstant a.num a.den with
+  | some q => show' q
+  | none => s!"({show' a.num})/({show' a.den})"
 
 omit inst_decEq in
-/-- Display only: shows the stored representative (not reduced). -/
-@[implemented_by stringImpl] opaque toStringWith [DecidableEq P] (show' : P → String) : Frac P → String
+/-- Display only: shows the stored representative (not gcd-reduced). `divideByConstant num den`
+returns `num/den` in `P` when `den` is a constant, so `1/2` displays as `1/2`, not `(1)/(2)`. -/
+@[implemented_by stringImpl] opaque toStringWith [DecidableEq P] (show' : P → String)
+  (divideByConstant : P → P → Option P) : Frac P → String
 
 /-! ### Order from a certified sign -/
 

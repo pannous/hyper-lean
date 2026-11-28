@@ -29,7 +29,7 @@ def finiteProbability (r : 𝔽) : R* :=
 
 /-- Coefficients of a canonical monomial, including the zero-coefficient
 case.  This is useful when a count identity can cancel to zero. -/
-theorem coeffAt_monomial (c : 𝔽) (e order : ℚ) :
+theorem coeffAt_monomial (c : 𝔽) (e order : ℰ) :
     coeffAt (monomial c e) order = if e = order then c else 0 := by
   by_cases hc : c = 0
   · subst c
@@ -84,7 +84,7 @@ theorem exercise2_target_singleton_ratio {r : 𝔽} (hr : r ≠ 0) :
       monomial r 0 := by
   rw [finiteProbability_eq_monomial]
   unfold conditional singletonProbabilityCount NonzeroCount.reciprocalValue
-  change fieldMul (monomial r (-1)) (monomial (1 : 𝔽)⁻¹ (-(-1 : ℚ))) =
+  change fieldMul (monomial r (-1)) (monomial (1 : 𝔽)⁻¹ (-(-1 : ℰ))) =
     monomial r 0
   norm_num only [inv_one, neg_neg]
   rw [monomial_mul hr one_ne_zero]
@@ -109,7 +109,7 @@ theorem exercise3_inclusion_exclusion (a b c : 𝔽) :
     finiteProbability_eq_monomial, finiteProbability_eq_monomial]
   rw [coeffAt_fieldAdd, coeffAt_fieldAdd, coeffAt_fieldNeg]
   repeat' rw [coeffAt_monomial]
-  by_cases h : (-1 : ℚ) = order <;> simp [h]
+  by_cases h : (-1 : ℰ) = order <;> simp [h]
   ring
 
 /-- Exercise 3, disjoint specialization: the overlap coefficient is zero. -/
@@ -120,15 +120,15 @@ theorem exercise3_disjoint_union (a b : 𝔽) :
   rw [finiteProbability_eq_monomial, finiteProbability_eq_monomial,
     finiteProbability_eq_monomial, coeffAt_fieldAdd]
   repeat' rw [coeffAt_monomial]
-  by_cases h : (-1 : ℚ) = order <;> simp [h]
+  by_cases h : (-1 : ℰ) = order <;> simp [h]
 
 /-! ## Exercise 4 -- the dart: point versus segment -/
 
 /-- Probability of `c * omega^d` favorable grid sites among `omega^2`. -/
-def squareProbability (c : 𝔽) (d : ℚ) : R* :=
+def squareProbability (c : 𝔽) (d : ℰ) : R* :=
   probability ⟨c, d⟩ omegaSquareTotal
 
-theorem squareProbability_eq_monomial (c : 𝔽) (d : ℚ) :
+theorem squareProbability_eq_monomial (c : 𝔽) (d : ℰ) :
     squareProbability c d = monomial c (d - 2) := by
   unfold squareProbability probability omegaSquareTotal
   norm_num
@@ -156,7 +156,7 @@ theorem exercise4_segment_point_ratio {L : 𝔽} (hL : L ≠ 0) :
       monomial L 1 := by
   rw [exercise4_segment_probability]
   unfold conditional pointProbabilityCount NonzeroCount.reciprocalValue
-  change fieldMul (monomial L (-1)) (monomial (1 : 𝔽)⁻¹ (-(-2 : ℚ))) =
+  change fieldMul (monomial L (-1)) (monomial (1 : 𝔽)⁻¹ (-(-2 : ℰ))) =
     monomial L 1
   norm_num only [inv_one, neg_neg]
   rw [monomial_mul hL one_ne_zero]
@@ -201,7 +201,7 @@ theorem exercise5_rarity_dominance {M : 𝔽} (hM : 0 < M) :
       ([(-1, -1), (M, -2)] : R*)
     have hs :=
       (simplify_pair (r₁ := (-1 : 𝔽)) (r₂ := M)
-        (e₁ := (-1 : ℚ)) (e₂ := (-2 : ℚ))
+        (e₁ := (-1 : ℰ)) (e₂ := (-2 : ℰ))
         (by norm_num) (by norm_num) hM.ne').2
     simpa using hs
   exact lt_of_lead_pair hdifference (by norm_num) (by norm_num) hM.ne'
