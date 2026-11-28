@@ -4,10 +4,8 @@ import Hyper.ComputablePiEOrder
 /-!
 Single selection point for the standard coefficient field.
 
-`Active` deliberately remains `Rational` while `HyperList` is being migrated
-from `(coefficient × coefficient)` to `(coefficient × ℚ)`.  Once the remaining
-coefficient assumptions are isolated, switching the active backend is exactly
-the one-line change documented below.
+`Active` is the computable `ℚ(π,e)` field; switching back to `ℚ` is the
+one-line change documented below.
 -/
 
 namespace CoefficientBackend
@@ -28,7 +26,8 @@ abbrev Active := PiE
     For `PiE` it rests on the axiom that π and e are algebraically independent. -/
 noncomputable def toReal : Active →+* ℝ := ComputableFractionAttempt.fractionToRealHom
 
-theorem toReal_lt_toReal {a b : Active} : toReal a < toReal b ↔ a < b := Iff.rfl
+theorem toReal_lt_toReal {a b : Active} : toReal a < toReal b ↔ a < b :=
+  ComputablePiEOrder.fractionToReal_lt.symm
 
 theorem toReal_injective : Function.Injective toReal := toReal.injective
 

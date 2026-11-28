@@ -122,74 +122,25 @@ where
 axiom polynomialSign_correct (p : PolyNF) :
   polynomialSign p = compare (realValue (toGroupAlgebra p)) 0
 
-def representativeSign (x : FracRep) : Ordering :=
-  match polynomialSign x.num, polynomialSign x.den with
-  | .eq, _ => .eq
-  | .gt, .gt | .lt, .lt => .gt
-  | _, _ => .lt
+/-- The interval sign certified against the real reading (the two axioms above). -/
+noncomputable def realOrder : ExactFraction.OrderedSemantics polySemantics ℝ polynomialSign where
+  toK := realValue.toRingHom
+  injective := pi_e_algebraically_independent
+  sign_correct := polynomialSign_correct
 
-private theorem compare_div (x y : ℝ) (hy : y ≠ 0) :
-    compare (x / y) 0 =
-      match compare x 0, compare y 0 with
-      | .eq, _ => .eq
-      | .gt, .gt | .lt, .lt => .gt
-      | _, _ => .lt := by
-  rcases lt_trichotomy x 0 with hx | hx | hx <;>
-  rcases lt_trichotomy y 0 with hy' | hy' | hy' <;>
-  simp_all [compare_lt_iff_lt.mpr, compare_gt_iff_gt.mpr, div_neg_of_neg_of_pos,
-    div_neg_of_pos_of_neg, div_pos_of_neg_of_neg, div_pos]
+instance : ExactFraction.OrderFaithful PolyNF polynomialSign :=
+  ExactFraction.OrderFaithful.of _ realOrder
 
-theorem representativeSign_eq (a : FracRep) :
-    representativeSign a = compare (toReal (value a)) 0 := by
-  rw [value, map_div₀, toReal_embed, toReal_embed,
-    compare_div _ _ (realValue_ne_zero a.den_ne_zero)]
-  simp only [representativeSign, polynomialSign_correct]
+/-- Order decided by the executable interval sign; it is the order of ℝ. -/
+instance : LinearOrder Fraction := ExactFraction.linearOrder polynomialSign
+instance : IsStrictOrderedRing Fraction := ExactFraction.isStrictOrderedRing polynomialSign
 
-def sign : Fraction → Ordering :=
-  Quotient.lift representativeSign (fun a b h => by
-    rw [representativeSign_eq, representativeSign_eq, (value_eq_iff a b).mpr h])
-
-theorem sign_eq (x : Fraction) : sign x = compare (fractionToReal x) 0 := by
-  induction x using Quotient.ind; exact representativeSign_eq _
-
-theorem lt_iff_sign (a b : Fraction) :
-    fractionToReal a < fractionToReal b ↔ sign (a - b) = .lt := by
-  rw [sign_eq, fractionToReal_sub, compare_lt_iff_lt, sub_neg]
-
-theorem le_iff_sign (a b : Fraction) :
-    fractionToReal a ≤ fractionToReal b ↔ sign (a - b) ≠ .gt := by
-  rw [sign_eq, fractionToReal_sub, Ne, compare_gt_iff_gt, not_lt, sub_nonpos]
-
-/-- Order pulled back from ℝ along the injective field map, with the
-    executable `sign` supplying decidability. -/
-instance : LinearOrder Fraction where
-  le a b := fractionToReal a ≤ fractionToReal b
-  lt a b := fractionToReal a < fractionToReal b
-  le_refl _ := le_refl _
-  le_trans _ _ _ := le_trans
-  le_antisymm _ _ h₁ h₂ := fractionToReal_injective (le_antisymm h₁ h₂)
-  le_total _ _ := le_total _ _
-  lt_iff_le_not_ge _ _ := lt_iff_le_not_ge
-  toDecidableLE a b := decidable_of_iff _ (le_iff_sign a b).symm
-  toDecidableLT a b := decidable_of_iff _ (lt_iff_sign a b).symm
-  toDecidableEq := inferInstance
+theorem reading_eq (x : Fraction) : ExactFraction.reading realOrder x = fractionToReal x := rfl
 
 theorem fractionToReal_le {a b : Fraction} : a ≤ b ↔ fractionToReal a ≤ fractionToReal b :=
-  Iff.rfl
+  ExactFraction.le_iff_reading polynomialSign realOrder a b
 theorem fractionToReal_lt {a b : Fraction} : a < b ↔ fractionToReal a < fractionToReal b :=
-  Iff.rfl
-
-instance : IsOrderedAddMonoid Fraction where
-  add_le_add_left a b h c := by
-    rw [fractionToReal_le, fractionToReal_add, fractionToReal_add]
-    exact add_le_add_left (fractionToReal_le.mp h) _
-
-instance : ZeroLEOneClass Fraction where
-  zero_le_one := by rw [fractionToReal_le, fractionToReal_zero, fractionToReal_one]; exact zero_le_one
-
-instance : IsStrictOrderedRing Fraction := IsStrictOrderedRing.of_mul_pos fun a b ha hb => by
-  rw [fractionToReal_lt, fractionToReal_zero] at *
-  rw [fractionToReal_mul]; exact mul_pos ha hb
+  ExactFraction.lt_iff_reading polynomialSign realOrder a b
 
 abbrev pi : Fraction := ComputableFractionAttempt.pi
 abbrev e : Fraction := ComputableFractionAttempt.e

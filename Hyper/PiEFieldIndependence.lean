@@ -63,9 +63,10 @@ theorem fractionToReal_inv (x : Fraction) : fractionToReal x⁻¹ = (fractionToR
 
 theorem fractionToReal_ofPoly (p : PiEField) :
     fractionToReal (ofPoly p) = realValue (PiEField.toAlg p) := by
-  show toReal (embed (normalize p) / embed 1) = _
-  rw [embed_one, div_one, embed, toGroupAlgebra_normalize]
-  exact IsFractionRing.lift_algebraMap _ _
+  show toReal (ExactFraction.denote polySemantics (ExactFraction.ofP (normalize p))) = _
+  rw [ExactFraction.denote_ofP, ExactFraction.embed]
+  show IsFractionRing.lift _ (algebraMap GroupPoly ExactG (toGroupAlgebra (normalize p))) = _
+  rw [IsFractionRing.lift_algebraMap, toGroupAlgebra_normalize]; rfl
 
 theorem fractionToReal_monomial (c a b : ℚ) :
     fractionToReal (ofPoly [(c, a, b)]) = c * (π ^ (a : ℝ) * exp 1 ^ (b : ℝ)) := by
