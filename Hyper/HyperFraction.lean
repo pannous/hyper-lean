@@ -5,9 +5,9 @@ import Hyper.HyperListBridge
 The field of fractions of `R*`: exact `1/(ε+ω)`, a proved `Field`, still executable.
 ====================================================================================
 
-`R*` (`Hyper/HyperList.lean`) has no lawful inverse of `ε+ω`: its `Field`
-instance leaves `mul_inv_cancel := sorry`. Here `R*` in canonical form is
-the carrier of `ExactFraction`:
+`R*` (`Hyper/HyperList.lean`) is only a ring of finite Laurent sums: `ε+ω`
+has no inverse there. Here `R*` in canonical form is the carrier of
+`ExactFraction`:
 
 * semantics `interpret` into the Laurent algebra `𝔽[ℚ]` (a domain), injective
   on canonical forms;
@@ -27,8 +27,7 @@ structure Canonical where
   terms : List (𝔽 × ℰ)
   normalized : simplify terms = terms
 
-/-- `List` equality on canonical forms, deliberately not `R*`'s `DecidableEq`
-(that one rests on the unsound axiom `eq_of_simplify_eq`). -/
+/-- `List` equality on canonical forms. -/
 instance : DecidableEq Canonical := fun a b =>
   if h : @Eq (List (𝔽 × ℰ)) a.terms b.terms then isTrue (by cases a; cases b; simp_all)
   else isFalse (fun hab => h (congrArg Canonical.terms hab))
