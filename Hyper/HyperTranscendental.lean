@@ -16,13 +16,9 @@ strictly better, against `R*` directly: `R*`'s coefficients are `ℚ`
 (`𝔽 := ℚ`), so every partial sum below is computed *exactly*, with no `Float`
 rounding at all, unlike the old code (or `hyper.jl`'s `ComplexF64`).
 
-⚠️ Deliberately not using `^`/`HPow` here (`hpow` below is plain repeated
-multiplication): `Hyper/HyperList.lean`'s `Field R*` instance has a documented
-`mul_inv_cancel := sorry`, and `^` resolves through it — fine inside a
-`native_decide` proof, but it makes `#eval` abort with a sorry-axiom error
-(see `Hyper/probes/HyperExamples.lean`'s header notes). Avoiding `^` keeps
-every definition here plainly `#eval`-able, matching the old file's own
-`#eval`-driven examples.
+`hpow` below is plain repeated multiplication. It predates the executable
+`Pow R*` instance (the old `^` went through a `sorry`-based `Field R*`, now
+removed) and could be replaced by `^`.
 -/
 
 open Hypers

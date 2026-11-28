@@ -13,7 +13,8 @@
 - `ComputableFractionAttempt.lean` now holds the proved computable ℚ(π,e) field; consider renaming it (e.g. `PiEFraction.lean`) and making it the coefficient backend.
 - DONE (axiom + raw Field removed) `HyperReal` now denotes `HyperFraction.Hyperreal`, the proved strict ordered field of fractions of `R*` (2026-11-28). `R*`'s own `Field` instance (`mul_inv_cancel := sorry`) and `axiom eq_of_simplify_eq` still exist for raw-list code; next step: downgrade `R*` to a lawful `CommRing` on canonical forms and drop the axiom.
 - DONE (2026-11-28) Port `ComputableFractionAttempt` (ℚ(π,e)) onto the generic `Hyper/ExactFraction.lean` to remove the duplicated fraction-field code.
-- Pre-existing: `probes/{cos_issue,debug_cos,simple_cos,test_cos,test_cos_simple,trace_cos}.lean` open the removed `HyperReals` Float namespace; `probes/factorials.lean` fails termination. Port to `Hyper/HyperTranscendental.lean` or archive.
+- DONE (condensed into `probes/transcendental_values.lean`) Pre-existing: `probes/{cos_issue,debug_cos,simple_cos,test_cos,test_cos_simple,trace_cos}.lean` open the removed `HyperReals` Float namespace; `probes/factorials.lean` fails termination. Port to `Hyper/HyperTranscendental.lean` or archive.
 - DONE (embedQ is canonical, `embedQ 0 = []`) `Hyper/probes/HyperExamples.lean:251` asserts `embedQ 0 = 0`, true only via the removed axiom (`[(0,0)]` ≠ `[]` as lists). Needs owner decision: `simplify (embedQ 0) = 0`, or make `embedQ 0 = []`.
 - DONE (git rm, user-approved) `probes/bridge_axioms.lean` demonstrates the inconsistency of the now-removed axiom; obsolete.
 - `lake build` with no target says "Nothing to build" (lakefile has no `defaultTargets`).
+- `hpow` is defined twice in `Hypers.HyperLists` (`Hyper/HyperTranscendental.lean`, `Hyper/HyperProbability.lean`); importing both clashes. Both can now use `R*`'s executable `^`.
