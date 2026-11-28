@@ -152,3 +152,8 @@ unpacked in proofs with `Faithful.elim`. The order is *defined* by the executabl
 `𝔽[ℚ]`, sign `leadSign` certified against `HyperAlgebraic.Number`). `(ε+ω)⁻¹*(ε+ω) = 1`
 is a `native_decide` fact; the instance uses only the two ℚ(π,e) axioms. Macro gotcha: a
 `macro` body `(tac; refine f fun S => ?_; tac)` misparses — use newline-separated tactics.
+
+Both fields now share the construction: `ComputableFractionAttempt.Fraction := ExactFraction.Frac PolyNF`
+(semantics `toGroupAlgebra`, order `OrderedSemantics` into ℝ from the two axioms) and
+`HyperReal := ExactFraction.Frac Canonical`. The raw-list `Field R*` and `axiom eq_of_simplify_eq` are deleted;
+`R*` keeps executable `+ - * ^ ℚ•`, with `=` meaning structural list equality.
