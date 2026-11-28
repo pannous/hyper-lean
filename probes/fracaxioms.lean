@@ -1,0 +1,3 @@
+import Hyper.ComputableFractionAttempt
+open ComputableFractionAttempt
+#print axioms ComputableFractionAttempt.instFieldFraction
