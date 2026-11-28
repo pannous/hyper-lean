@@ -25,7 +25,7 @@
   `leadSign`) would need `F` to supply an order too; not attempted here,
   same scope boundary as `HyperQuadField.lean`.
 -/
-import Hyper.QuadField
+import Hyper.old.QuadField
 
 /-- A term `(coefficient, εExp)`, generic in the coefficient type `F`. -/
 abbrev GTerm (F : Type) := F × ℚ

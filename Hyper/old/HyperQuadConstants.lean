@@ -24,7 +24,7 @@
   `Hyper/QuadField.lean`'s header. π/e can only enter as *exponent*
   generators (as here), never as `Quad`-field elements.
 -/
-import Hyper.QuadField
+import Hyper.old.QuadField
 
 /-- A term with a `Quad d`-valued coefficient and three independent formal
     exponent tracks `(εExp, πExp, eExp)`. -/

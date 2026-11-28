@@ -16,7 +16,7 @@
   order, a `Field R*` instance) is not touched, for the same reason
   `Hyper/HyperConstants.lean` wasn't merged into it either.
 -/
-import Hyper.QuadField
+import Hyper.old.QuadField
 
 /-- A term `(coefficient, εExp)`, coefficient now in `Quad d` instead of `ℚ`. -/
 abbrev QTerm (d : ℤ) := Quad d × ℚ

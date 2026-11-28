@@ -1,17 +1,8 @@
 import Hyper.HyperList
 import Hyper.HyperClass
-import Hyper.PiEField
-import Hyper.HyperGeneric
-import Hyper.OrderedRational
 
 /-!
-`HyperReal` — compatibility name for the legacy executable list model.
-
-For exact ordered-field probability use `ExactHyperReal` and
-`Hyper.ContextIntegral`; see `notes/algebraic-hyperreal-foundations.md`.
-The list model below retains unfinished/unsound field laws and must not be
-used to justify new general field identities. Its name is retained to avoid
-silently changing the existing executable examples.
+`HyperReal` — Protocol name for the idea of abstract hyperreal numbers 
 
 The project has explored several representations (`HyperList`, `HyperFun`,
 `HyperGeneral`, `HyperKeisler`, ...). `HyperList` is currently the most
@@ -32,22 +23,9 @@ holds for it automatically, with no re-proof.
 
 namespace Hypers
 
-/-- The reference hyperreal type. Currently `HyperList`. -/
+/-- The one (currently best) hyperreal type: `HyperList`, with coefficients in the computable
+    field `𝔽 = ℚ(π,e)` (`Hyper/CoefficientBackend.lean`). -/
 abbrev HyperReal := HyperList
-
-/-- Exact ordered rational-function model over the reals. Activate its
-ordering with `open scoped AlgebraicHyperreal`. -/
-abbrev ExactHyperReal := RatFunc ℝ
-
-/-!
-Backend aliases. `HyperReal` remains the established rational model for source
-compatibility.  `PiEHyperReal` has the same list-of-(coefficient, exponent)
-shape, with coefficients in the exact field `ℚ(X,Y)`.  Code written against
-the generic operations can switch between these aliases without changing its
-term-level representation.
--/
-abbrev RationalHyperReal := HyperList
-abbrev PiEHyperReal := GHyper RatFun.ExactField
 
 end Hypers
 

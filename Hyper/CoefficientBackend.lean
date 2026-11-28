@@ -1,4 +1,3 @@
-import Hyper.HyperFieldOfFractions
 import Hyper.ComputableFractionAttempt
 import Hyper.ComputablePiEOrder
 
