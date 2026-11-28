@@ -125,3 +125,17 @@ genuinely open algebraic-independence-adjacent questions live.
 - Pitfall found twice: a local `OfNat T n` instance shadows `Zero`/`Field` numerals.
   `(0 : PiEField)` was `[(0,0,0)]`, so `π - π = 0` was false; `OfNat Fraction n` clashed with the
   `Field` zero. Fixed in both places.
+
+## 𝔽 = ℚ(π,e) is the active backend (2026-11-28, branch pie-backend)
+
+- `CoefficientBackend.Active := PiE` (`ComputableFractionAttempt.Fraction`), plus `CoefficientBackend.toReal`
+  (order-embedding ring hom into ℝ), used by `HyperListBridge` to read coefficients.
+- `Fraction` needed: direct `NatCast/IntCast/RatCast` (Mathlib's default unary `Nat` cast overflowed the
+  stack at `3628800`), `CharZero ExactG`, a real `ToString` (via `implemented_by` + `Quot.unquot`, display only).
+- Typical migration fixes: exponents are `ℰ = ℚ`, never `𝔽` (`List (𝔽 × ℰ)`, `(k : ℰ)`); coefficient
+  parameters become `𝔽` (areas like `π·r²` are now expressible); `change` to a ℚ-reduced form fails because
+  `1 : Fraction` is a quotient — rewrite with `monomial_of_ne` instead; `c^2` may surface as `npowRec`.
+- Consequence: every theorem using the `R*` order now depends on `pi_e_algebraically_independent` and
+  `polynomialSign_correct` (coefficient order = ℚ(π,e) order).
+- Order axioms in `ComputablePiEOrder`: 8 → 2. The old fallback sign for rational exponents was wrong
+  (`2 − π^(1/2)` came out negative); exponents now get bisection root bounds.
