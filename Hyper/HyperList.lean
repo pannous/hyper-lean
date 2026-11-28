@@ -683,16 +683,20 @@ example : hderiv (ω : R*) = 1 := by native_decide
 example : hderiv (ε : R*) = ε * ε := by native_decide
 
 /-- Embed a scalar as a real (order-0) hyperreal. Avoids the ambiguity `binop%` elaboration
-    runs into when coercing a bare `ℚ` on one side of `-`/`<` against an `R*` on the other. -/
-def embedQ (r : 𝔽) : R* := [(r, 0)]
+    runs into when coercing a bare `ℚ` on one side of `-`/`<` against an `R*` on the other.
+    Canonical: `embedQ 0 = []`. -/
+def embedQ (r : 𝔽) : R* := if r = 0 then [] else [(r, 0)]
+
+@[simp] lemma embedQ_zero : embedQ 0 = [] := if_pos rfl
+@[simp] lemma embedQ_of_ne {r : 𝔽} (h : r ≠ 0) : embedQ r = [(r, 0)] := if_neg h
 
 /-- ε is below every positive rational, embedded into R*: the defining infinitesimal property. -/
 lemma epsilon_lt_of_pos (r : 𝔽) (hr : 0 < r) : ε < embedQ r := by
   have hab : ε - embedQ r = ([(-r, 0), (1, -1)] : R*) := by
-    show ε + (-embedQ r) = ([(-r, 0), (1, -1)] : R*)
-    show merge ε (-embedQ r) = ([(-r, 0), (1, -1)] : R*)
+    rw [embedQ_of_ne hr.ne']
+    show merge ε (-([(r, 0)] : R*)) = ([(-r, 0), (1, -1)] : R*)
     have h1 : ε ≠ ([] : R*) := by native_decide
-    have h2 : (-embedQ r) ≠ ([] : R*) := by
+    have h2 : (-([(r, 0)] : R*)) ≠ ([] : R*) := by
       show ([(-r, 0)] : R*) ≠ ([] : R*)
       simp
     unfold merge

@@ -53,14 +53,14 @@ def uniformEventProbability (c : 𝔽) (k : ℕ) (A : 𝔽) : R* :=
 
 lemma embedQ_mul_hpow_epsilon {c : 𝔽} (hc : c ≠ 0) (k : ℕ) :
     embedQ c * hpow ε k = ([(c, -(k : ℰ))] : R*) := by
-  rw [hpow_epsilon]
+  rw [hpow_epsilon, embedQ_of_ne hc]
   show normalize (([(c, 0)] : List (𝔽 × ℰ)).product [(1, -(k : ℰ))] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, hc]
 
 lemma uniformEventProbability_eq {c A : 𝔽} (k : ℕ) (hc : c ≠ 0) (hA : A ≠ 0) :
     uniformEventProbability c k A = ([(c * A⁻¹, -(k : ℰ))] : R*) := by
   show embedQ c * hpow ε k * (embedQ A)⁻¹ = _
-  rw [embedQ_mul_hpow_epsilon hc, embedQ_inv hA]
+  rw [embedQ_mul_hpow_epsilon hc, embedQ_inv hA, embedQ_of_ne (inv_ne_zero hA)]
   show normalize (([(c, -(k : ℰ))] : List (𝔽 × ℰ)).product [(A⁻¹, 0)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, hc, inv_ne_zero hA]
 

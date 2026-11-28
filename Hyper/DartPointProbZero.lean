@@ -33,11 +33,13 @@ open AlgebraicProbability
 -- A single helper: multiplying two monomials (singleton hyperreals).
 -- ═══════════════════════════════════════════════════════════════════════════
 
-lemma embedQ_inv {r : 𝔽} (_h : r ≠ 0) : (embedQ r)⁻¹ = embedQ r⁻¹ := by
+lemma embedQ_inv {r : 𝔽} (h : r ≠ 0) : (embedQ r)⁻¹ = embedQ r⁻¹ := by
+  rw [embedQ_of_ne h, embedQ_of_ne (inv_ne_zero h)]
   show ([(r, 0)] : R*).map (fun p => (p.1⁻¹, -p.2)) = [(r⁻¹, 0)]
   simp
 
 lemma embedQ_mul_epsilon {r : 𝔽} (h : r ≠ 0) : embedQ r * ε = ([(r, -1)] : R*) := by
+  rw [embedQ_of_ne h]
   show normalize (([(r, 0)] : List (𝔽 × ℰ)).product [(1, -1)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, h]
 
@@ -58,14 +60,14 @@ def lineProbability (L A : 𝔽) : R* := (embedQ L * ε) * (embedQ A)⁻¹
 lemma pointProbability_eq {A : 𝔽} (hA : A ≠ 0) :
     pointProbability A = ([(A⁻¹, -2)] : R*) := by
   show (ε * ε) * (embedQ A)⁻¹ = _
-  rw [epsilon_sq_eq, embedQ_inv hA]
+  rw [epsilon_sq_eq, embedQ_inv hA, embedQ_of_ne (inv_ne_zero hA)]
   show normalize (([(1, -2)] : List (𝔽 × ℰ)).product [(A⁻¹, 0)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, inv_ne_zero hA]
 
 lemma lineProbability_eq {L A : 𝔽} (hL : L ≠ 0) (hA : A ≠ 0) :
     lineProbability L A = ([(L * A⁻¹, -1)] : R*) := by
   show (embedQ L * ε) * (embedQ A)⁻¹ = _
-  rw [embedQ_mul_epsilon hL, embedQ_inv hA]
+  rw [embedQ_mul_epsilon hL, embedQ_inv hA, embedQ_of_ne (inv_ne_zero hA)]
   show normalize (([(L, -1)] : List (𝔽 × ℰ)).product [(A⁻¹, 0)] |>.map _) = _
   simp [normalize, simplify, mergeAdjacent, List.product, mul_ne_zero hL (inv_ne_zero hA)]
 
