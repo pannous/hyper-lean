@@ -19,7 +19,7 @@ lists: a pair `num/den` of canonical lists.
 | Layer | What it is | Computable? |
 |---|---|---|
 | Implementation | canonical lists; `+ * ⁻¹`; `=`; `<` via `leadSign` (sign of the leading term) | yes, this is what runs |
-| Specification | `sem` / `semantics` into Mathlib's Laurent algebra; `toNumberHom` / `ordered` into the algebraic hyperreals `HyperAlgebraic.Number`; `realValue` / `fractionToReal` for 𝔽 into ℝ | no |
+| Specification | `sem` / `semantics` into Mathlib's Laurent algebra; `toHahn` / `ordered` into Mathlib's Hahn series `Lex (HahnSeries 𝔽 ℰ)` (order certificate); `HyperListBridge.toNumber` into the algebraic hyperreals `HyperAlgebraic.Number` for rational exponents; `realValue` / `fractionToReal` for 𝔽 into ℝ | no |
 
 The specification layer is *what the numbers mean*. It is noncomputable only
 because Mathlib builds those objects classically: `Finsupp` algebras use

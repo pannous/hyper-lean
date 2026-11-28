@@ -1,4 +1,4 @@
-# Exponents in 𝔽 = ℚ(π,e)? (feasibility, 2026-11-29)
+# Exponents in 𝔽 = ℚ(π,e) (done, 2026-11-29)
 
 Goal: terms `c·ω^q` with `q ∈ ℚ(π,e)`, e.g. `ω^π`, `ε^e`, `ε^(π-3)`.
 
@@ -47,3 +47,15 @@ ordered target. Options:
     reading and membership in the algebraic germs. `HyperFraction`'s order depends on it.
 - Conclusion: arithmetic, canonical form and the fraction field are almost free; the only real
   work is the order certificate (option 1 above, the algebraic leading-coefficient order).
+
+## Switched (2026-11-29)
+- `Hyper/HyperList.lean`: `notation "ℰ" => 𝔽`. Terms `c·ω^q` with `q ∈ ℚ(π,e)`.
+- Order certificate: Mathlib's `Lex (HahnSeries 𝔽 ℰ)` (index = −exponent, the ε-order) *is* an ordered
+  field (`Mathlib.RingTheory.HahnSeries.Lex` + `Summable`), so option 3's "no order instance" was
+  outdated. `HyperFraction.toHahn : Laurent →+* Hahn` is injective and
+  `leadSign_correct : leadSign a.terms = compare (toHahn (sem a)) 0`, so `HyperReal` stays a proved
+  strict ordered field with only the two π/e trust axioms.
+- `HyperListBridge` (germs, roots, transfer) is kept as the rational special case: every theorem takes
+  `IsRational x` (all exponents with nonzero coefficient are in ℚ), closed under `+ − *` and `simplify`;
+  `ofRationalTerms` builds such lists. `ω^π` has no germ reading there.
+- Display: `ω^π`, `ε^(1/2)`, `√`-free; exponents in (−1,1) no longer print as `0`.
