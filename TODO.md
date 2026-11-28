@@ -17,4 +17,5 @@
 - DONE (embedQ is canonical, `embedQ 0 = []`) `Hyper/probes/HyperExamples.lean:251` asserts `embedQ 0 = 0`, true only via the removed axiom (`[(0,0)]` ≠ `[]` as lists). Needs owner decision: `simplify (embedQ 0) = 0`, or make `embedQ 0 = []`.
 - DONE (git rm, user-approved) `probes/bridge_axioms.lean` demonstrates the inconsistency of the now-removed axiom; obsolete.
 - `lake build` with no target says "Nothing to build" (lakefile has no `defaultTargets`).
+- `lake build Hyper` (glob `Hyper.+`) also builds `Hyper/bad/` and `Hyper/old/`, which fail on removed Mathlib modules (`Mathlib.Data.Real.Hyperreal`, `Ereal`, …), so the target never goes green. Exclude the archives from the glob or archive them outside `Hyper/`.
 - `hpow` is defined twice in `Hypers.HyperLists` (`Hyper/HyperTranscendental.lean`, `Hyper/HyperProbability.lean`); importing both clashes. Both can now use `R*`'s executable `^`.
