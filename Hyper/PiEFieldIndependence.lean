@@ -1,0 +1,90 @@
+/-
+  π and e algebraically independent — the one assumption, isolated.
+  ===================================================================
+
+  `Hyper/PiEFieldDomain.lean` and `Hyper/ComputableFractionAttempt.lean`
+  build `Fraction = ℚ(π, e)` as a genuine field with formal, free generators.
+  None of that needs any fact about the real numbers π and e.
+
+  The assumption is needed only to say that this formal field *is* the
+  subfield ℚ(π, e) ⊂ ℝ, i.e. that no nonzero formal expression evaluates to
+  the real number 0. That is the open conjecture "π and e are algebraically
+  independent over ℚ" (stated here for Laurent monomials with rational
+  exponents `π^a·e^b`; adjoining roots `π^(1/n)` keeps the transcendence
+  degree, so this is equivalent to the classical statement).
+
+  ⚠️ If this axiom is ever refuted (some P(π,e) = 0 with P ≠ 0), only the
+  results in this file break: the formal field stays a field, but it would
+  then denote something strictly larger than ℚ(π,e), and `toReal` would not
+  exist. The fix would be to quotient by the ideal of relations.
+-/
+import Hyper.ComputableFractionAttempt
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+
+noncomputable section
+namespace ComputableFractionAttempt
+
+open Real
+
+/-- `(a, b) ↦ π^a · e^b`, a monoid hom since both bases are positive. -/
+def monomialValue : Multiplicative (ℚ × ℚ) →* ℝ where
+  toFun k := π ^ ((k.toAdd.1 : ℚ) : ℝ) * (exp 1) ^ ((k.toAdd.2 : ℚ) : ℝ)
+  map_one' := by simp
+  map_mul' x y := by
+    simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, Rat.cast_add]
+    rw [rpow_add pi_pos, rpow_add (exp_pos 1)]; ring
+
+/-- Real value of a formal Laurent polynomial in π, e. -/
+def realValue : GroupPoly →ₐ[ℚ] ℝ := AddMonoidAlgebra.lift ℚ ℝ (ℚ × ℚ) monomialValue
+
+/-- **Assumption** (open problem): π and e are algebraically independent over ℚ,
+    in the form our representation uses — distinct monomials `π^a e^b` are
+    linearly independent over ℚ, so evaluation is injective. -/
+axiom pi_e_algebraically_independent : Function.Injective realValue
+
+/-- Every formal fraction denotes a unique real number. -/
+def toReal : ExactG →+* ℝ :=
+  IsFractionRing.lift (A := GroupPoly) (K := ExactG)
+    (g := realValue.toRingHom) pi_e_algebraically_independent
+
+def fractionToReal (x : Fraction) : ℝ := toReal (denote x)
+
+theorem fractionToReal_injective : Function.Injective fractionToReal :=
+  toReal.injective.comp denote_injective
+
+theorem fractionToReal_add (x y : Fraction) :
+    fractionToReal (x + y) = fractionToReal x + fractionToReal y := by
+  simp [fractionToReal, denote_add]
+theorem fractionToReal_mul (x y : Fraction) :
+    fractionToReal (x * y) = fractionToReal x * fractionToReal y := by
+  simp [fractionToReal, denote_mul]
+theorem fractionToReal_inv (x : Fraction) : fractionToReal x⁻¹ = (fractionToReal x)⁻¹ := by
+  simp [fractionToReal, denote_inv, map_inv₀]
+
+theorem fractionToReal_ofPoly (p : PiEField) :
+    fractionToReal (ofPoly p) = realValue (PiEField.toAlg p) := by
+  show toReal (embed (normalize p) / embed 1) = _
+  rw [embed_one, div_one, embed, toGroupAlgebra_normalize]
+  exact IsFractionRing.lift_algebraMap _ _
+
+theorem fractionToReal_monomial (c a b : ℚ) :
+    fractionToReal (ofPoly [(c, a, b)]) = c * (π ^ (a : ℝ) * exp 1 ^ (b : ℝ)) := by
+  rw [fractionToReal_ofPoly]
+  simp [PiEField.toAlg, PiEField.key, realValue, AddMonoidAlgebra.lift_single, monomialValue,
+    Algebra.smul_def]
+
+theorem fractionToReal_pi : fractionToReal ComputableFractionAttempt.pi = π := by
+  have := fractionToReal_monomial 1 1 0; simp at this; exact this
+theorem fractionToReal_e : fractionToReal ComputableFractionAttempt.e = exp 1 := by
+  have := fractionToReal_monomial 1 0 1; simp at this; exact this
+
+/-- Under the assumption, `Fraction` is ordered as a subfield of ℝ. -/
+instance : LinearOrder Fraction := LinearOrder.lift' fractionToReal fractionToReal_injective
+
+-- Sanity: the one assumption gives the expected numeric order.
+example : ComputableFractionAttempt.e < ComputableFractionAttempt.pi := by
+  show fractionToReal _ < fractionToReal _
+  rw [fractionToReal_pi, fractionToReal_e]
+  linarith [Real.exp_one_lt_d9, Real.pi_gt_d6]
+
+end ComputableFractionAttempt

@@ -105,3 +105,23 @@ sign of any degree-≤1 combination exactly (`numericSign (eGen - piGen) =
 some .lt`, i.e. `e < π`, `native_decide`-checked). It returns `none` — not
 a guess — for degree ≥2 (products/powers), which is precisely where the
 genuinely open algebraic-independence-adjacent questions live.
+
+## No zero divisors, lawful fraction field (2026-11-28)
+
+- `Hyper/PiEFieldDomain.lean`: `toAlg : PiEField → ℚ[ℚ×ℚ]` (Mathlib group algebra, a domain).
+  Proved without axioms: `toAlg` commutes with `simplify/+/-/*`; `simplify` output is canonical
+  (strictly descending `toLex` keys, nonzero coefficients); canonical lists are determined by their
+  coefficients (`canonical_ext`). Hence `simplify x = simplify y ↔ toAlg x = toAlg y`, idempotence,
+  and `x*y = 0 → x = 0 ∨ y = 0`.
+- `Hyper/ComputableFractionAttempt.lean`: all former axioms (9) and `sorry`s (16) replaced. Trick:
+  `denote : Fraction → FractionRing ℚ[ℚ×ℚ]` is injective and homomorphic, so every field law is
+  `apply denote_injective; simp; ring`. Operations stay executable: `(pi+e)⁻¹*(pi+e) = 1` by
+  `native_decide`, and also by `mul_inv_cancel₀`.
+- Algebraic independence of π, e is NOT needed for any of this (the generators are formal).
+  It is needed only for the map into ℝ: `Hyper/PiEFieldIndependence.lean` has the single axiom
+  `pi_e_algebraically_independent : Function.Injective realValue` (monomials π^a·e^b with
+  a, b ∈ ℚ via `rpow`), giving `fractionToReal` (injective field hom, `pi ↦ π`, `e ↦ exp 1`) and a
+  `LinearOrder Fraction`. If refuted, only that file breaks; the fix is a quotient by the relation ideal.
+- Pitfall found twice: a local `OfNat T n` instance shadows `Zero`/`Field` numerals.
+  `(0 : PiEField)` was `[(0,0,0)]`, so `π - π = 0` was false; `OfNat Fraction n` clashed with the
+  `Field` zero. Fixed in both places.

@@ -31,10 +31,11 @@ one defines an iterative exponential closure, roughly \[F_0=\mathbb Q(\pi,e), \]
   ⚠️ Scope, stated plainly: Mathlib has no ready-made computable field of
   fractions for a multivariate polynomial ring (`AlgebraicClosure`/
   `Localization`/`IsFractionRing` are classical/noncomputable
-  constructions), and building one from scratch needs `ℚ[π,e]` proved to
-  have no zero divisors before transitivity of the fraction-equivalence
-  relation even typechecks as sound — real, substantial work, not attempted
-  here. A first attempt at a "shortcut" field via a bare
+  constructions). DONE: the zero-divisor proof and a computable, genuinely
+  lawful fraction field now exist — `Hyper/PiEFieldDomain.lean` (no zero
+  divisors, no axioms) and `Hyper/ComputableFractionAttempt.lean`
+  (`Field Fraction`, executable `1/(π+e)`); the real-number reading is in
+  `Hyper/PiEFieldIndependence.lean` (one axiom: π, e independent). A first attempt at a "shortcut" field via a bare
   `axiom : Field RatFun` on an un-normalized syntax tree turned out to be
   *disconnected* from the actual executable operations, not merely
   incomplete: `π · π⁻¹ = 1` and `π + e = e + π` were both concretely false

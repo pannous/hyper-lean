@@ -17,10 +17,9 @@
   a genuine `Quotient`-based field TYPE (so ordinary `=` means the right
   thing, matching `Hyper.HyperList.HyperQuotient`'s precedent) needs
   transitivity of `eqv`, which needs `PiEField` proved to have no zero
-  divisors first (standard leading-term argument, similar in shape to
-  `HyperList.lean`'s own `lt_of_lead_pair`/`canonical_unique`-style order
-  proofs) — real, tractable, but genuinely separate work, not attempted
-  here. What's delivered instead: correct, `native_decide`-checked
+  divisors first — now DONE in `Hyper/PiEFieldDomain.lean`, and the bundled
+  quotient field is `ComputableFractionAttempt.Fraction` (a proved `Field`,
+  still executable). This file's `RFrac` remains as the unbundled cross-check. What's delivered instead: correct, `native_decide`-checked
   arithmetic and equality on individual concrete fractions via `eqv`
   directly — sound for every fact stated below, since checking one specific
   cross-multiplication doesn't need general transitivity, only that `eqv`
