@@ -58,4 +58,4 @@ ordered target. Options:
 - `HyperListBridge` (germs, roots, transfer) is kept as the rational special case: every theorem takes
   `IsRational x` (all exponents with nonzero coefficient are in ℚ), closed under `+ − *` and `simplify`;
   `ofRationalTerms` builds such lists. `ω^π` has no germ reading there.
-- Display: `ω^π`, `ε^(1/2)`, `√`-free; exponents in (−1,1) no longer print as `0`.
+- Display: `ω^π`, `ε^(1/2)`; exponents in (−1,1) no longer print as `0`.
