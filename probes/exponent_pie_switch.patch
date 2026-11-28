@@ -1,0 +1,42 @@
+diff --git a/Hyper/HyperList.lean b/Hyper/HyperList.lean
+index 8ec7545..c888f8f 100644
+--- a/Hyper/HyperList.lean
++++ b/Hyper/HyperList.lean
+@@ -16,7 +16,7 @@ namespace Hypers
+ section HyperLists
+ notation "𝔽" => CoefficientBackend.Active
+ /-- ε/ω exponents remain rational regardless of the coefficient backend. -/
+-notation "ℰ" => ℚ
++notation "ℰ" => 𝔽
+ def Comps := List (𝔽 × ℰ)
+ @[instance_reducible] def HyperList : Type := List (𝔽 × ℰ)
+ 
+diff --git a/Hyper/HyperListSemantics.lean b/Hyper/HyperListSemantics.lean
+index 70c3308..22dd9a9 100644
+--- a/Hyper/HyperListSemantics.lean
++++ b/Hyper/HyperListSemantics.lean
+@@ -8,13 +8,13 @@ Raw-list field instances are deliberately not used. -/
+ noncomputable section
+ namespace HyperListSemantics
+ 
+-abbrev Laurent := AddMonoidAlgebra 𝔽 ℚ
++abbrev Laurent := AddMonoidAlgebra 𝔽 ℰ
+ 
+ def interpret : Hypers.HyperList → Laurent
+   | [] => 0
+   | (c, e) :: xs => AddMonoidAlgebra.single e c + interpret xs
+ 
+-@[simp] theorem interpret_apply (xs : Hypers.HyperList) (e : ℚ) :
++@[simp] theorem interpret_apply (xs : Hypers.HyperList) (e : ℰ) :
+     (interpret xs).coeff e = Hypers.coeffAt xs e := by
+   induction xs with
+   | nil => simp [interpret, Hypers.coeffAt_nil]
+@@ -54,7 +54,7 @@ private theorem interpret_append (xs ys : Hypers.HyperList) :
+   ext e
+   simpa using Hypers.coeffAt_append xs ys e
+ 
+-private theorem interpret_shift (ys : Hypers.HyperList) (c : 𝔽) (n : ℚ) :
++private theorem interpret_shift (ys : Hypers.HyperList) (c : 𝔽) (n : ℰ) :
+     interpret (ys.map fun p => (c * p.1, n + p.2)) =
+       AddMonoidAlgebra.single n c * interpret ys := by
+   induction ys with

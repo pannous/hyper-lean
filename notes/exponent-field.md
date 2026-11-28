@@ -31,3 +31,19 @@ ordered target. Options:
 - Exponent comparisons become π/e interval refinements: slower, but rarely needed.
 - No new axioms: exponent signs use the same `polynomialSign_correct`.
 - The bridge to `HyperAlgebraic.Number` (roots, transfer principle) stays valid only for `Γ = ℚ`.
+
+## Probe results (2026-11-29)
+- `probes/exponent_pie.lean`: standalone executable model with exponents in 𝔽. All checks pass
+  by `native_decide`: `ω^π·ε^π = 1`, `ω^π·ω^e = ω^(π+e)`, `ω³ < ω^π < ω⁴`, `ε^π < ε³`,
+  `10⁶·ω^e < ω^π`, `(ω^π+1)(ω^π−1) = ω^(2π)−1`, and `ω^0.4 < ω^(π−e) < ω^0.43`. The whole
+  file, import loading included, takes about 25 s.
+- Breakage from switching `notation "ℰ" => 𝔽` in `Hyper/HyperList.lean`
+  (patch: `probes/exponent_pie_switch.patch`):
+  - `HyperList.lean`: **0 errors**. Every proof and `native_decide` example survives.
+  - `HyperListSemantics.lean`: 5 errors, all hard-coded `ℚ` where `ℰ` was meant; fixed in the
+    patch with three `ℚ → ℰ` substitutions.
+  - `AlgebraicProbability.lean`: 3 errors, same kind (`Count.order : ℚ`).
+  - `HyperListBridge.lean`: 19 errors, the expected real obstacle: real-exponent `rpow`
+    reading and membership in the algebraic germs. `HyperFraction`'s order depends on it.
+- Conclusion: arithmetic, canonical form and the fraction field are almost free; the only real
+  work is the order certificate (option 1 above, the algebraic leading-coefficient order).
