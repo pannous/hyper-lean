@@ -1,4 +1,4 @@
-import Hyper.HyperList
+import Hyper.HyperFraction
 import Hyper.HyperClass
 
 /-!
@@ -23,9 +23,13 @@ holds for it automatically, with no re-proof.
 
 namespace Hypers
 
-/-- The one (currently best) hyperreal type: `HyperList`, with coefficients in the computable
-    field `𝔽 = ℚ(π,e)` (`Hyper/CoefficientBackend.lean`). -/
-abbrev HyperReal := HyperList
+/-- The one hyperreal type: the field of fractions of `HyperList` (`Hyper/HyperFraction.lean`),
+    coefficients in the computable field `𝔽 = ℚ(π,e)` (`Hyper/CoefficientBackend.lean`).
+    A proved strict ordered field — `1/(ε+ω)` is exact — and still executable. -/
+abbrev HyperReal := HyperFraction.Hyperreal
+
+/-- Every `HyperList` value is a hyperreal. -/
+instance : Coe HyperList HyperReal := ⟨HyperFraction.ofHyper⟩
 
 end Hypers
 
@@ -34,8 +38,8 @@ export Hypers (HyperReal)
 open Hypers
 
 instance : IsHyperReal HyperReal where
-  eps := ε
-  omega := ω
+  eps := HyperFraction.epsilon
+  omega := HyperFraction.omega
   eps_pos := by native_decide
   eps_lt_one := by native_decide
   eps_lt_omega := by native_decide

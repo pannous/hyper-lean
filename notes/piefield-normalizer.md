@@ -139,3 +139,16 @@ genuinely open algebraic-independence-adjacent questions live.
   `polynomialSign_correct` (coefficient order = ℚ(π,e) order).
 - Order axioms in `ComputablePiEOrder`: 8 → 2. The old fallback sign for rational exponents was wrong
   (`2 − π^(1/2)` came out negative); exponents now get bisection root bounds.
+
+## Field of fractions of R* (2026-11-28)
+`Hyper/ExactFraction.lean` builds an executable, proved `Field` of fractions from any canonical
+carrier `P` with a faithful semantics into a domain. Pitfall: the semantics (into a Mathlib
+`Finsupp` algebra) is noncomputable, and so are `D`'s instances; if `Frac` were indexed by the
+semantics structure, every executable op would take it as runtime data and fail to compile.
+Fix: the semantics only appears inside the `Prop` classes `Faithful P` / `OrderFaithful P sign`,
+unpacked in proofs with `Faithful.elim`. The order is *defined* by the executable sign
+(`a ≤ b ↔ sign (a-b) ≠ .gt`) and proved to be the order of the target field.
+`Hyper/HyperFraction.lean` instantiates it for canonical `R*` (semantics `interpret` into
+`𝔽[ℚ]`, sign `leadSign` certified against `HyperAlgebraic.Number`). `(ε+ω)⁻¹*(ε+ω) = 1`
+is a `native_decide` fact; the instance uses only the two ℚ(π,e) axioms. Macro gotcha: a
+`macro` body `(tac; refine f fun S => ?_; tac)` misparses — use newline-separated tactics.

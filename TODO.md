@@ -7,3 +7,6 @@
 
 - DONE `Hyper/IntervalAlgebra.lean` fails to build (pre-existing, seen 2026-11-28, imports `Hyper.GeometricContent`); not yet investigated. → missing `Mathlib.MeasureTheory.Measure.Lebesgue.Basic` import after the v4.34.1 upgrade; the failed `open MeasureTheory` also made `epsilon` resolve to `Classical.epsilon`.
 - `ComputableFractionAttempt.lean` now holds the proved computable ℚ(π,e) field; consider renaming it (e.g. `PiEFraction.lean`) and making it the coefficient backend.
+- `HyperReal` now denotes `HyperFraction.Hyperreal`, the proved strict ordered field of fractions of `R*` (2026-11-28). `R*`'s own `Field` instance (`mul_inv_cancel := sorry`) and `axiom eq_of_simplify_eq` still exist for raw-list code; next step: downgrade `R*` to a lawful `CommRing` on canonical forms and drop the axiom.
+- Port `ComputableFractionAttempt` (ℚ(π,e)) onto the generic `Hyper/ExactFraction.lean` to remove the duplicated fraction-field code.
+- Pre-existing: `probes/{cos_issue,debug_cos,simple_cos,test_cos,test_cos_simple,trace_cos}.lean` open the removed `HyperReals` Float namespace; `probes/factorials.lean` fails termination. Port to `Hyper/HyperTranscendental.lean` or archive.
