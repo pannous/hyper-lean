@@ -1,4 +1,5 @@
 import Hyper.GeometricContent
+import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 /-! A global, decomposition-independent, strictly positive content on the
 one-dimensional interval algebra.

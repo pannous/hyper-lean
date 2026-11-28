@@ -54,18 +54,18 @@ example : (eps : HyperReal) + eps + eps = (1 + 1 + 1) * eps := eps_add_eps_add_e
 -- Dart probabilities at parameters beyond the A = L = 1 sanity check.
 -- ═══════════════════════════════════════════════════════════════════════════
 
-example : (0 : R*) < pointMass 4 := point_prob_pos (by norm_num)
-example : (0 : R*) < lineMass 3 4 := line_prob_pos (by norm_num) (by norm_num)
-example : pointMass 4 < lineMass 3 4 := point_lt_line (by norm_num) (by norm_num)
-example : st (pointMass 4) = 0 := point_prob_standard_zero (by norm_num)
-example : st (lineMass 3 4) = 0 := line_prob_standard_zero (by norm_num) (by norm_num)
+example : (0 : R*) < pointProbability 4 := point_prob_pos (by norm_num)
+example : (0 : R*) < lineProbability 3 4 := line_prob_pos (by norm_num) (by norm_num)
+example : pointProbability 4 < lineProbability 3 4 := point_lt_line (by norm_num) (by norm_num)
+example : st (pointProbability 4) = 0 := point_prob_standard_zero (by norm_num)
+example : st (lineProbability 3 4) = 0 := line_prob_standard_zero (by norm_num) (by norm_num)
 
 -- A smaller region makes the same point strictly more probable — probability
 -- scales as 1/A, comparing two genuinely hyperreal-valued measures.
-example : pointMass 4 < pointMass 1 := by native_decide
+example : pointProbability 4 < pointProbability 1 := by native_decide
 
 -- Scaling the region's measure back up recovers the unit point mass —
--- `pointMass A * A = pointMass 1`, the ε²/A definition made concrete.
-example : pointMass 4 * embedQ (4 : ℚ) = pointMass 1 := by native_decide
+-- `pointProbability A * A = pointProbability 1`, the ε²/A definition made concrete.
+example : pointProbability 4 * embedQ (4 : ℚ) = pointProbability 1 := by native_decide
 
 end Hypers.HyperLists.Probes.Advanced
