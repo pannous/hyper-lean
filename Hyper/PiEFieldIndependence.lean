@@ -78,13 +78,20 @@ theorem fractionToReal_pi : fractionToReal ComputableFractionAttempt.pi = π := 
 theorem fractionToReal_e : fractionToReal ComputableFractionAttempt.e = exp 1 := by
   have := fractionToReal_monomial 1 0 1; simp at this; exact this
 
-/-- Under the assumption, `Fraction` is ordered as a subfield of ℝ. -/
-instance : LinearOrder Fraction := LinearOrder.lift' fractionToReal fractionToReal_injective
+theorem fractionToReal_zero : fractionToReal 0 = 0 := by simp [fractionToReal, denote_zero]
+theorem fractionToReal_one : fractionToReal 1 = 1 := by simp [fractionToReal, denote_one]
+theorem fractionToReal_neg (x : Fraction) : fractionToReal (-x) = -fractionToReal x := by
+  simp [fractionToReal, denote_neg]
+theorem fractionToReal_sub (x y : Fraction) :
+    fractionToReal (x - y) = fractionToReal x - fractionToReal y := by
+  show fractionToReal (x + -y) = _
+  rw [fractionToReal_add, fractionToReal_neg, sub_eq_add_neg]
 
--- Sanity: the one assumption gives the expected numeric order.
-example : ComputableFractionAttempt.e < ComputableFractionAttempt.pi := by
-  show fractionToReal _ < fractionToReal _
-  rw [fractionToReal_pi, fractionToReal_e]
-  linarith [Real.exp_one_lt_d9, Real.pi_gt_d6]
+/-- Real value of a canonical polynomial. -/
+theorem toReal_embed (p : PolyNF) : toReal (embed p) = realValue (toGroupAlgebra p) :=
+  IsFractionRing.lift_algebraMap _ _
+
+theorem realValue_ne_zero {p : PolyNF} (hp : p ≠ 0) : realValue (toGroupAlgebra p) ≠ 0 := by
+  rw [← toReal_embed]; exact (map_ne_zero toReal).mpr (embed_ne_zero hp)
 
 end ComputableFractionAttempt

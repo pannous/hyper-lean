@@ -1,22 +1,22 @@
-import Hyper.ComputableFractionAttempt
+import Hyper.PiEFieldIndependence
 
 /-!
-Executable numeric order for the computable `ℚ(π,e)` backend.
+Executable numeric order for the computable `ℚ(π,e)` field `Fraction`.
 
-The runtime algorithm uses exact rational interval arithmetic.  It refines
-Machin-series bounds for `π` and factorial-series bounds for `e` until a
-Laurent polynomial's interval excludes zero.  Hence it handles arbitrary
-rational functions produced by the field operations, not merely linear
-expressions.
+The runtime algorithm uses exact rational interval arithmetic: Machin-series
+bounds for `π`, factorial-series bounds for `e`, bisection bounds for rational
+powers `x^(n/d)`, refined until the enclosure of a polynomial excludes zero.
 
-Ordinary `ℚ(π,e)` expressions only create integer exponents.  The older raw
-`PiEField` syntax also admits rational exponents; those are outside a rational
-function field and deliberately receive a deterministic formal-order fallback.
-
-The two axioms at the bottom are the shortcut's narrow trust boundary: they
-certify termination/correctness of interval refinement under the requested
-algebraic-independence assumption, and that fraction-equivalent representatives
-have the same sign.  All code used by `#eval` remains concrete.
+Trust boundary (two axioms, both visible):
+• `pi_e_algebraically_independent` (in `Hyper/PiEFieldIndependence.lean`) —
+  the mathematical assumption; it makes every nonzero value have a nonzero
+  real value, which is what lets the refinement terminate.
+• `polynomialSign_correct` below — certification that the (partial)
+  refinement loop returns the true real sign. The enclosures are sound by
+  construction, but proving that for a `partial def` is not possible inside
+  Lean, so this one algorithmic fact is stated, not proved.
+Everything else (well-definedness on the quotient, all order laws, the
+ordered-field structure) is proved from these two.
 -/
 
 namespace ComputablePiEOrder
@@ -74,48 +74,53 @@ def eBounds (precision : ℕ) : Interval :=
   let remainder := 1 / ((n : ℚ) * factorial n)
   ⟨lo, lo + remainder⟩
 
-private def integerExponent (q : ℚ) : Option ℤ :=
-  if q.den = 1 then some q.num else none
-
-private def positiveIntPow (a : Interval) (z : ℤ) : Interval :=
+private def Interval.powInt (a : Interval) (z : ℤ) : Interval :=
   if 0 ≤ z then a.powNat z.toNat else (a.powNat z.natAbs).invPositive
 
-private def termBounds (piI eI : Interval) (t : PETerm) : Option Interval := do
-  let piExp ← integerExponent t.2.1
-  let eExp ← integerExponent t.2.2
-  let powers := (positiveIntPow piI piExp).mulPositive (positiveIntPow eI eExp)
-  pure (powers.scale t.1)
+/-- Rational lower bound `l` with `l^d ≤ x`, by `steps` bisections (`x > 0`). -/
+private def rootLower (x : ℚ) (d steps : ℕ) : ℚ :=
+  (List.range steps).foldl (fun (lu : ℚ × ℚ) _ =>
+    let m := (lu.1 + lu.2) / 2
+    if ratPowNat m d ≤ x then (m, lu.2) else (lu.1, m)) (0, max 1 x) |>.1
 
-private def polynomialBounds (precision : ℕ) (p : PolyNF) : Option Interval :=
+/-- Rational upper bound `u` with `x ≤ u^d`, by `steps` bisections (`x > 0`). -/
+private def rootUpper (x : ℚ) (d steps : ℕ) : ℚ :=
+  (List.range steps).foldl (fun (lu : ℚ × ℚ) _ =>
+    let m := (lu.1 + lu.2) / 2
+    if x ≤ ratPowNat m d then (lu.1, m) else (m, lu.2)) (0, max 1 x) |>.2
+
+/-- Enclosure of `x^q` for a positive interval `x` and any rational `q`. -/
+private def Interval.powRat (a : Interval) (q : ℚ) (steps : ℕ) : Interval :=
+  let root : Interval := ⟨rootLower a.lo q.den steps, rootUpper a.hi q.den steps⟩
+  root.powInt q.num
+
+private def termBounds (precision : ℕ) (piI eI : Interval) (t : PETerm) : Interval :=
+  let steps := 4 * precision + 8
+  ((piI.powRat t.2.1 steps).mulPositive (eI.powRat t.2.2 steps)).scale t.1
+
+private def polynomialBounds (precision : ℕ) (p : PolyNF) : Interval :=
   let piI := piBounds precision
   let eI := eBounds precision
-  p.terms.foldl (fun acc t => do
-    let a ← acc
-    let b ← termBounds piI eI t
-    pure (a.add b)) (some ⟨0, 0⟩)
-
-private def formalSign (p : PolyNF) : Ordering :=
-  match p.terms with
-  | [] => .eq
-  | (c, _, _) :: _ => if 0 < c then .gt else .lt
+  p.terms.foldl (fun acc t => acc.add (termBounds precision piI eI t)) ⟨0, 0⟩
 
 private def settledSign (i : Interval) : Option Ordering :=
   if 0 < i.lo then some .gt
   else if i.hi < 0 then some .lt
-  else if i.lo = 0 ∧ i.hi = 0 then some .eq
   else none
 
-/-- Refine exact rational enclosures until the sign is forced. -/
+/-- Refine exact rational enclosures until the sign is forced. Terminates for
+    `p ≠ 0` because its real value is nonzero (independence axiom). -/
 partial def polynomialSign (p : PolyNF) : Ordering :=
   if p = 0 then .eq else loop 1
 where
   loop (precision : ℕ) : Ordering :=
-    match polynomialBounds precision p with
-    | none => formalSign p
-    | some bounds =>
-        match settledSign bounds with
-        | some sign => sign
-        | none => loop (precision + 1)
+    match settledSign (polynomialBounds precision p) with
+    | some sign => sign
+    | none => loop (precision + 1)
+
+/-- Algorithmic certification: the refinement returns the true real sign. -/
+axiom polynomialSign_correct (p : PolyNF) :
+  polynomialSign p = compare (realValue (toGroupAlgebra p)) 0
 
 def representativeSign (x : FracRep) : Ordering :=
   match polynomialSign x.num, polynomialSign x.den with
@@ -123,83 +128,79 @@ def representativeSign (x : FracRep) : Ordering :=
   | .gt, .gt | .lt, .lt => .gt
   | _, _ => .lt
 
-/-- The intended rational-function fragment, excluding the older raw syntax's
-fractional exponents. -/
-def HasIntegerExponents (p : PolyNF) : Prop :=
-  ∀ t ∈ p.terms, ∃ a b : ℤ, t.2.1 = a ∧ t.2.2 = b
+private theorem compare_div (x y : ℝ) (hy : y ≠ 0) :
+    compare (x / y) 0 =
+      match compare x 0, compare y 0 with
+      | .eq, _ => .eq
+      | .gt, .gt | .lt, .lt => .gt
+      | _, _ => .lt := by
+  rcases lt_trichotomy x 0 with hx | hx | hx <;>
+  rcases lt_trichotomy y 0 with hy' | hy' | hy' <;>
+  simp_all [compare_lt_iff_lt.mpr, compare_gt_iff_gt.mpr, div_neg_of_neg_of_pos,
+    div_neg_of_pos_of_neg, div_pos_of_neg_of_neg, div_pos]
 
-private noncomputable def realPower (x : ℝ) (q : ℚ) : ℝ :=
-  match integerExponent q with
-  | some z => x ^ z
-  | none => 0
-
-/-- Proof-side interpretation at the genuine real values `π` and `e`. -/
-noncomputable def realValue (p : PolyNF) : ℝ :=
-  p.terms.foldl (fun acc t =>
-    acc + t.1 * realPower Real.pi t.2.1 * realPower (Real.exp 1) t.2.2) 0
-
-/-- Requested shortcut axiom, stated directly: `π` and `e` are algebraically
-independent over `ℚ` on the integer-Laurent-polynomial carrier. -/
-axiom pi_e_algebraically_independent (p : PolyNF) :
-  HasIntegerExponents p → p ≠ 0 → realValue p ≠ 0
-
-/-- Certification axiom connecting the executable interval search to its
-proof-side real interpretation.  This is the second, deliberately visible,
-trusted shortcut; the arithmetic performed by the search itself is concrete. -/
-axiom polynomialSign_correct (p : PolyNF) : HasIntegerExponents p →
-  polynomialSign p =
-    if 0 < realValue p then .gt else if realValue p < 0 then .lt else .eq
-
-/-- Cross-multiplication-equivalent fractions have the same real sign. -/
-axiom representativeSign_respects {a b : FracRep} :
-  a.Equivalent b → representativeSign a = representativeSign b
+theorem representativeSign_eq (a : FracRep) :
+    representativeSign a = compare (toReal (value a)) 0 := by
+  rw [value, map_div₀, toReal_embed, toReal_embed,
+    compare_div _ _ (realValue_ne_zero a.den_ne_zero)]
+  simp only [representativeSign, polynomialSign_correct]
 
 def sign : Fraction → Ordering :=
-  Quotient.lift representativeSign (fun _ _ h => representativeSign_respects h)
+  Quotient.lift representativeSign (fun a b h => by
+    rw [representativeSign_eq, representativeSign_eq, (value_eq_iff a b).mpr h])
 
-private def fractionLT (a b : Fraction) : Prop := sign (a - b) = .lt
-private def fractionLE (a b : Fraction) : Prop := sign (a - b) ≠ .gt
+theorem sign_eq (x : Fraction) : sign x = compare (fractionToReal x) 0 := by
+  induction x using Quotient.ind; exact representativeSign_eq _
 
-/-! Order-law certificates.  These describe the concrete `sign` comparison
-above; they do not introduce an unrelated comparison operation. -/
-axiom fractionLE_refl (a : Fraction) : fractionLE a a
-axiom fractionLE_trans {a b c : Fraction} :
-  fractionLE a b → fractionLE b c → fractionLE a c
-axiom fractionLE_antisymm {a b : Fraction} :
-  fractionLE a b → fractionLE b a → a = b
-axiom fractionLE_total (a b : Fraction) : fractionLE a b ∨ fractionLE b a
-axiom fractionLT_iff (a b : Fraction) :
-  fractionLT a b ↔ fractionLE a b ∧ ¬ fractionLE b a
+theorem lt_iff_sign (a b : Fraction) :
+    fractionToReal a < fractionToReal b ↔ sign (a - b) = .lt := by
+  rw [sign_eq, fractionToReal_sub, compare_lt_iff_lt, sub_neg]
 
+theorem le_iff_sign (a b : Fraction) :
+    fractionToReal a ≤ fractionToReal b ↔ sign (a - b) ≠ .gt := by
+  rw [sign_eq, fractionToReal_sub, Ne, compare_gt_iff_gt, not_lt, sub_nonpos]
+
+/-- Order pulled back from ℝ along the injective field map, with the
+    executable `sign` supplying decidability. -/
 instance : LinearOrder Fraction where
-  le := fractionLE
-  lt := fractionLT
-  le_refl := fractionLE_refl
-  le_trans _ _ _ := fractionLE_trans
-  le_antisymm _ _ := fractionLE_antisymm
-  le_total := fractionLE_total
-  lt_iff_le_not_ge := fractionLT_iff
+  le a b := fractionToReal a ≤ fractionToReal b
+  lt a b := fractionToReal a < fractionToReal b
+  le_refl _ := le_refl _
+  le_trans _ _ _ := le_trans
+  le_antisymm _ _ h₁ h₂ := fractionToReal_injective (le_antisymm h₁ h₂)
+  le_total _ _ := le_total _ _
+  lt_iff_le_not_ge _ _ := lt_iff_le_not_ge
+  toDecidableLE a b := decidable_of_iff _ (le_iff_sign a b).symm
+  toDecidableLT a b := decidable_of_iff _ (lt_iff_sign a b).symm
   toDecidableEq := inferInstance
-  toDecidableLE := by
-    intro a b
-    change Decidable (sign (a - b) ≠ Ordering.gt)
-    infer_instance
-  toDecidableLT := by
-    intro a b
-    change Decidable (sign (a - b) = Ordering.lt)
-    infer_instance
 
-private theorem poly_one_ne_zero : (1 : PolyNF) ≠ 0 := by native_decide
+theorem fractionToReal_le {a b : Fraction} : a ≤ b ↔ fractionToReal a ≤ fractionToReal b :=
+  Iff.rfl
+theorem fractionToReal_lt {a b : Fraction} : a < b ↔ fractionToReal a < fractionToReal b :=
+  Iff.rfl
 
-def ofPoly (p : PiEField) : Fraction :=
-  Quotient.mk' (⟨normalize p, 1, poly_one_ne_zero⟩ : FracRep)
+instance : IsOrderedAddMonoid Fraction where
+  add_le_add_left a b h c := by
+    rw [fractionToReal_le, fractionToReal_add, fractionToReal_add]
+    exact add_le_add_left (fractionToReal_le.mp h) _
 
-def pi : Fraction := ofPoly PiEField.piGen
-def e : Fraction := ofPoly PiEField.eGen
+instance : ZeroLEOneClass Fraction where
+  zero_le_one := by rw [fractionToReal_le, fractionToReal_zero, fractionToReal_one]; exact zero_le_one
 
-example : sign (pi - e) = .gt := by native_decide
-example : sign (e - pi) = .lt := by native_decide
-example : sign ((pi + e)⁻¹) = .gt := by native_decide
-example : sign ((pi ^ 2 - e ^ 2) / (pi + e)) = .gt := by native_decide
+instance : IsStrictOrderedRing Fraction := IsStrictOrderedRing.of_mul_pos fun a b ha hb => by
+  rw [fractionToReal_lt, fractionToReal_zero] at *
+  rw [fractionToReal_mul]; exact mul_pos ha hb
+
+abbrev pi : Fraction := ComputableFractionAttempt.pi
+abbrev e : Fraction := ComputableFractionAttempt.e
+
+example : e < pi := by native_decide
+example : 0 < (pi + e)⁻¹ := by native_decide
+example : e ^ 2 < pi ^ 2 := by native_decide
+example : (pi - e) / (pi + e) < 1 := by native_decide
+-- rational exponents are now handled correctly (the old fallback said `<`):
+example : 0 < 2 - ofPoly [(1, 1/2, 0)] := by native_decide
+-- generic ordered-field reasoning now applies:
+example (x y : Fraction) (h : x < y) : x + pi < y + pi := by linarith
 
 end ComputablePiEOrder
