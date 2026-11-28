@@ -19,7 +19,8 @@ Output: `Frac P`, a quotient of `num/den` pairs with
 The semantics is noncomputable (`D` is typically a Mathlib `Finsupp` algebra),
 so it must never become runtime data: the executable part depends on `P`
 alone, and the semantics enters only through the `Prop` `Faithful P`, which
-proofs unpack with `Faithful.elim`.
+proofs unpack with `Faithful.elim`. Why this is sound and what is trusted:
+`notes/computable-vs-noncomputable.md`.
 
 Optionally, an executable `sign : P → Ordering` certified against an ordered
 field `K` (`OrderFaithful P sign`) gives `Frac P` a decidable linear order

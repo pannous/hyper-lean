@@ -157,3 +157,5 @@ Both fields now share the construction: `ComputableFractionAttempt.Fraction := E
 (semantics `toGroupAlgebra`, order `OrderedSemantics` into ℝ from the two axioms) and
 `HyperReal := ExactFraction.Frac Canonical`. The raw-list `Field R*` and `axiom eq_of_simplify_eq` are deleted;
 `R*` keeps executable `+ - * ^ ℚ•`, with `=` meaning structural list equality.
+
+Why the noncomputable semantics does not weaken the executable field: `notes/computable-vs-noncomputable.md`.

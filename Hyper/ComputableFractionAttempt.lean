@@ -13,7 +13,8 @@ homomorphism), and `denote : Fraction → FractionRing ℚ[ℚ×ℚ]` is injecti
 and homomorphic. The fraction-field construction itself is the generic
 `Hyper/ExactFraction.lean`, shared with `HyperReal`: `Field Fraction` is a
 genuine Mathlib field with no axioms and no `sorry`, while `+ * ⁻¹ =` stay
-executable (`native_decide`).
+executable (`native_decide`). Why the `noncomputable` semantics is harmless:
+`notes/computable-vs-noncomputable.md`.
 -/
 
 namespace ComputableFractionAttempt

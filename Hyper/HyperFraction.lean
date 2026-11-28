@@ -17,6 +17,10 @@ has no inverse there. Here `R*` in canonical form is the carrier of
 So `HyperFraction` is a genuine strict ordered field whose `+ - * ⁻¹ = <` all
 run (`native_decide`). No `sorry`; the only axioms are those of the coefficient
 field `𝔽 = ℚ(π,e)` (`CoefficientBackend`).
+
+The `noncomputable` definitions below (`sem`, `semantics`, `toNumberHom`,
+`ordered`) are the specification only, never executed: see
+`notes/computable-vs-noncomputable.md`.
 -/
 
 namespace HyperFraction
