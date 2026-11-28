@@ -21,6 +21,6 @@ def pi : PiE := ComputablePiEOrder.pi
 def e : PiE := ComputablePiEOrder.e
 
 /- Change this to `PiE` to select the computable `ℚ(π,e)` representation. -/
-abbrev Active := Rational
+abbrev Active := PiE
 
 end CoefficientBackend

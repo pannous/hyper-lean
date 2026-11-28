@@ -8,7 +8,7 @@ Raw-list field instances are deliberately not used. -/
 noncomputable section
 namespace HyperListSemantics
 
-abbrev Laurent := AddMonoidAlgebra ℚ ℚ
+abbrev Laurent := AddMonoidAlgebra 𝔽 ℚ
 
 def interpret : Hypers.HyperList → Laurent
   | [] => 0
@@ -54,7 +54,7 @@ private theorem interpret_append (xs ys : Hypers.HyperList) :
   ext e
   simpa using Hypers.coeffAt_append xs ys e
 
-private theorem interpret_shift (ys : Hypers.HyperList) (c n : ℚ) :
+private theorem interpret_shift (ys : Hypers.HyperList) (c : 𝔽) (n : ℚ) :
     interpret (ys.map fun p => (c * p.1, n + p.2)) =
       AddMonoidAlgebra.single n c * interpret ys := by
   induction ys with

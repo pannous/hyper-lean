@@ -380,4 +380,4 @@ end RatFun
 
 /- Convenient unqualified surface names for clients; the implementation
    namespace remains available but need not appear in ordinary expressions. -/
-export RatFun (pi e eval normalizeSafe exactNormalize)
+export RatFun (eval normalizeSafe exactNormalize)

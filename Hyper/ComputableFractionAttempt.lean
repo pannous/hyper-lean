@@ -143,7 +143,31 @@ instance (a b : FracRep) : Decidable (a ≈ b) :=
 abbrev Fraction := Quotient fracSetoid
 
 instance : DecidableEq Fraction := Quotient.decidableEq
-instance : ToString Fraction := ⟨fun _ => "ℚ(π,e)"⟩
+private def exponentString (base : String) (q : ℚ) : String :=
+  if q = 0 then "" else if q = 1 then base else s!"{base}^{q}"
+
+private def termString (t : PETerm) : String :=
+  let gens := exponentString "π" t.2.1 ++ exponentString "e" t.2.2
+  if gens = "" then toString t.1
+  else if t.1 = 1 then gens else if t.1 = -1 then "-" ++ gens else s!"{t.1}{gens}"
+
+def polyString (p : PolyNF) : String :=
+  match p.terms with
+  | [] => "0"
+  | ts => (" + ".intercalate (ts.map termString)).replace " + -" " - "
+
+private def repString (a : FracRep) : String :=
+  if a.den.terms = [(1, 0, 0)] then polyString a.num
+  else s!"({polyString a.num})/({polyString a.den})"
+
+private unsafe def fractionStringImpl (x : Fraction) : String :=
+  repString (Quot.unquot x)
+
+/-- Display only: shows the stored representative (not gcd-reduced). -/
+@[implemented_by fractionStringImpl] opaque fractionString : Fraction → String
+
+instance : ToString Fraction := ⟨fractionString⟩
+instance : Repr Fraction := ⟨fun x _ => fractionString x⟩
 
 private theorem poly_one_ne_zero : (1 : PolyNF) ≠ 0 := fun h =>
   one_ne_zero (toGroupAlgebra_one.symm.trans ((congrArg toGroupAlgebra h).trans toGroupAlgebra_zero))
@@ -168,6 +192,8 @@ field of `ℚ[ℚ×ℚ]`. Every operation is shown to commute with this, so
 compatibility with `≈` and all field laws are theorems, not axioms. -/
 
 abbrev ExactG := FractionRing GroupPoly
+
+instance : CharZero ExactG := Algebra.charZero_of_charZero ℚ ExactG
 
 noncomputable def embed (p : PolyNF) : ExactG := algebraMap GroupPoly ExactG (toGroupAlgebra p)
 
@@ -272,6 +298,17 @@ theorem denote_inv (x : Fraction) : denote x⁻¹ = (denote x)⁻¹ := by
 macro "denote_law" : tactic =>
   `(tactic| (intros; apply denote_injective; simp only [denote_add, denote_mul, denote_neg, denote_zero, denote_one]; ring))
 
+def ofRat (q : ℚ) : Fraction :=
+  Quotient.mk' (⟨normalize [(q, 0, 0)], 1, poly_one_ne_zero⟩ : FracRep)
+
+theorem denote_ofRat (q : ℚ) : denote (ofRat q) = (q : ExactG) := by
+  show embed (normalize [(q, 0, 0)]) / embed 1 = _
+  rw [embed_one, div_one, embed, toGroupAlgebra_normalize]
+  have : PiEField.toAlg [(q, 0, 0)] = algebraMap ℚ GroupPoly q := by
+    simp [PiEField.toAlg, PiEField.key, AddMonoidAlgebra.coe_algebraMap]; rfl
+  rw [this]
+  exact eq_ratCast ((algebraMap GroupPoly ExactG).comp (algebraMap ℚ GroupPoly)) q
+
 instance : CommRing Fraction where
   add_assoc := by denote_law
   zero_add := by denote_law
@@ -287,6 +324,20 @@ instance : CommRing Fraction where
   mul_zero := by denote_law
   mul_comm := by denote_law
   sub_eq_add_neg := by intros; rfl
+  natCast n := ofRat n
+  natCast_zero := denote_injective (by rw [denote_ofRat, denote_zero]; simp)
+  natCast_succ n := by
+    show ofRat ((n + 1 : ℕ) : ℚ) = ofRat (n : ℚ) + 1
+    apply denote_injective
+    rw [denote_add, denote_ofRat, denote_ofRat, denote_one]; push_cast; ring
+  intCast z := ofRat z
+  intCast_ofNat n := by
+    show ofRat ((n : ℤ) : ℚ) = ofRat (n : ℚ)
+    simp
+  intCast_negSucc n := by
+    show ofRat (Int.negSucc n : ℚ) = -ofRat ((n + 1 : ℕ) : ℚ)
+    apply denote_injective
+    rw [denote_neg, denote_ofRat, denote_ofRat, Int.cast_negSucc]; push_cast; ring
   nsmul := nsmulRec
   nsmul_zero := by intros; rfl
   nsmul_succ := by intros; rfl
@@ -302,13 +353,24 @@ instance : Field Fraction where
   mul_inv_cancel := fun x hx => denote_injective (by
     rw [denote_mul, denote_inv, denote_one, mul_inv_cancel₀]
     exact fun h => hx (denote_injective (h.trans denote_zero.symm)))
+  ratCast q := ofRat q
+  ratCast_def q := by
+    apply denote_injective
+    show denote (ofRat q) = denote (ofRat q.num * (ofRat q.den)⁻¹)
+    rw [denote_mul, denote_inv, denote_ofRat, denote_ofRat, denote_ofRat, Rat.cast_def]
+    push_cast; rw [div_eq_mul_inv]
+  nnratCast q := ofRat q
+  nnratCast_def q := by
+    apply denote_injective
+    show denote (ofRat q) = denote (ofRat q.num * (ofRat q.den)⁻¹)
+    rw [denote_mul, denote_inv, denote_ofRat, denote_ofRat, denote_ofRat, Rat.cast_def,
+      NNRat.num_coe, NNRat.den_coe]
+    push_cast; rw [div_eq_mul_inv]
   nnqsmul := _
   nnqsmul_def := by intros; rfl
   qsmul := _
   qsmul_def := by intros; rfl
 
-def ofRat (q : ℚ) : Fraction :=
-  Quotient.mk' (⟨normalize [(q, 0, 0)], 1, poly_one_ne_zero⟩ : FracRep)
 
 instance : Coe ℚ Fraction := ⟨ofRat⟩
 instance : Coe ℤ Fraction := ⟨fun z => ofRat z⟩

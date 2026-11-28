@@ -231,10 +231,9 @@ instance : ToString R* where
       else s!"0"
     ) |>.intersperse " + " --
       |>.foldl String.append ""
-    match (constSum, expStr) with
-    | (0, exp) => exp
-    | (c, "") => toString c
-    | (c, exp) => s!"{c} + {exp}"
+    if constSum = 0 then expStr
+    else if expStr = "" then toString constSum
+    else s!"{constSum} + {expStr}"
 
 instance : Repr R* where
   reprPrec f _ := if debugMode then List.toString f else toString f
@@ -688,7 +687,7 @@ example : hderiv (ε : R*) = ε * ε := by native_decide
 def embedQ (r : 𝔽) : R* := [(r, 0)]
 
 /-- ε is below every positive rational, embedded into R*: the defining infinitesimal property. -/
-lemma epsilon_lt_of_pos (r : ℚ) (hr : 0 < r) : ε < embedQ r := by
+lemma epsilon_lt_of_pos (r : 𝔽) (hr : 0 < r) : ε < embedQ r := by
   have hab : ε - embedQ r = ([(-r, 0), (1, -1)] : R*) := by
     show ε + (-embedQ r) = ([(-r, 0), (1, -1)] : R*)
     show merge ε (-embedQ r) = ([(-r, 0), (1, -1)] : R*)
@@ -706,7 +705,7 @@ lemma epsilon_lt_of_pos (r : ℚ) (hr : 0 < r) : ε < embedQ r := by
 
 /-- ε is strictly positive and below every positive rational: the two defining
     properties of an infinitesimal, both now genuine theorems on R*. -/
-lemma epsilon_infinitesimal (r : ℚ) (hr : 0 < r) : 0 < ε ∧ ε < embedQ r :=
+lemma epsilon_infinitesimal (r : 𝔽) (hr : 0 < r) : 0 < ε ∧ ε < embedQ r :=
   ⟨epsilon_pos, epsilon_lt_of_pos r hr⟩
 
 -- ═══════════════════════════════════════════════════════════════════════════
@@ -993,7 +992,7 @@ theorem coeffAt_mul_symm (x y : R*) (e : ℰ) :
     coeffAt (fieldMul x y) e = (y.map (fun q => q.1 * coeffAt x (e - q.2))).sum := by
   rw [coeffAt_mul, mul_sum_symm]
 
-theorem sum_map_sum_comm {α β : Type} (l1 : List α) (l2 : List β) (f : α → β → ℚ) :
+theorem sum_map_sum_comm {α β : Type} (l1 : List α) (l2 : List β) (f : α → β → 𝔽) :
     (l1.map (fun a => (l2.map (fun b => f a b)).sum)).sum
       = (l2.map (fun b => (l1.map (fun a => f a b)).sum)).sum := by
   induction l1 with
@@ -1080,7 +1079,7 @@ instance : Field R* := {
     show coeffAt (embedQ ((n + 1 : ℕ) : 𝔽)) e
       = coeffAt (embedQ (n : 𝔽)) e + coeffAt (embedQ (1 : 𝔽)) e
     simp only [embedQ, coeffAt_cons, coeffAt_nil]
-    by_cases h : (0 : 𝔽) = e
+    by_cases h : (0 : ℰ) = e
     · rw [if_pos h, if_pos h, if_pos h]; push_cast; ring
     · rw [if_neg h, if_neg h, if_neg h]; ring,
   intCast_negSucc := by
@@ -1093,7 +1092,7 @@ instance : Field R* := {
     unfold fieldNeg normalize
     rw [coeffAt_simplify]
     simp only [embedQ, coeffAt_cons, coeffAt_nil, List.map_cons, List.map_nil]
-    by_cases h : (0 : 𝔽) = e
+    by_cases h : (0 : ℰ) = e
     · rw [if_pos h, if_pos h]; push_cast; ring
     · rw [if_neg h, if_neg h],
   ratCast_def := by
@@ -1109,18 +1108,13 @@ instance : Field R* := {
     unfold embedQ
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, coeffAt_cons, coeffAt_nil,
       sub_zero, add_zero]
-    by_cases h : (0 : 𝔽) = e
+    by_cases h : (0 : ℰ) = e
     · rw [if_pos h, if_pos h]
-      have hden : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_nz
-      have heq : (q.num : ℚ) * (q.den : ℚ)⁻¹ = q := by
-        field_simp
-        rw [mul_comm]
-        exact_mod_cast (Rat.mul_den_eq_num q).symm
-      linarith [heq]
+      simp [Rat.cast_def, div_eq_mul_inv]
     · rw [if_neg h, if_neg h]; ring,
   nnratCast_def := by
     intro q
-    show embedQ (q : 𝔽) = fieldMul (embedQ (q.num : 𝔽))
+    show embedQ ((q : ℚ) : 𝔽) = fieldMul (embedQ (q.num : 𝔽))
       ((embedQ (q.den : 𝔽)).map (fun (p : 𝔽 × ℰ) => (p.1⁻¹, -p.2)))
     have hinv : (embedQ (q.den : 𝔽)).map (fun (p : 𝔽 × ℰ) => (p.1⁻¹, -p.2)) = embedQ ((q.den : 𝔽)⁻¹) := by
       simp [embedQ]
@@ -1132,14 +1126,9 @@ instance : Field R* := {
     unfold embedQ
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, coeffAt_cons, coeffAt_nil,
       sub_zero, add_zero]
-    by_cases h : (0 : 𝔽) = e
+    by_cases h : (0 : ℰ) = e
     · rw [if_pos h, if_pos h]
-      have hden : (q.den : ℚ) ≠ 0 := by have := q.den_pos; positivity
-      have heq : (q.num : ℚ) * (q.den : ℚ)⁻¹ = (q : ℚ) := by
-        field_simp
-        rw [mul_comm]
-        exact_mod_cast (NNRat.mul_den_eq_num q).symm
-      linarith [heq]
+      rw [Rat.cast_def, NNRat.num_coe, NNRat.den_coe, div_eq_mul_inv]; push_cast; ring
     · rw [if_neg h, if_neg h]; ring,
   sub_eq_add_neg := fun x y => by
     show merge x (List.map (fun p : 𝔽 × ℰ => (-p.1, p.2)) y)
@@ -1261,13 +1250,13 @@ instance : Field R* := {
   one_mul := fun x => by
     show normalize ((List.product (1 : R*) x).map
       (fun ((r1, e1), (r2, e2)) => (r1 * r2, e1 + e2))) = x
-    have hp : List.product (1 : R*) x = x.map (fun q => (((1 : 𝔽), (0 : 𝔽)), q)) := by
-      show List.flatMap (fun a => x.map (Prod.mk a)) [((1 : 𝔽), (0 : 𝔽))]
-        = x.map (fun q => (((1 : 𝔽), (0 : 𝔽)), q))
+    have hp : List.product (1 : R*) x = x.map (fun q => (((1 : 𝔽), (0 : ℰ)), q)) := by
+      show List.flatMap (fun a => x.map (Prod.mk a)) [((1 : 𝔽), (0 : ℰ))]
+        = x.map (fun q => (((1 : 𝔽), (0 : ℰ)), q))
       rw [List.flatMap_singleton]
     rw [hp, List.map_map]
     have hid : ((fun ((r1, e1), (r2, e2)) => (r1 * r2, e1 + e2)) ∘
-        fun q : 𝔽 × ℰ => (((1 : 𝔽), (0 : 𝔽)), q)) = id := by
+        fun q : 𝔽 × ℰ => (((1 : 𝔽), (0 : ℰ)), q)) = id := by
       funext q
       obtain ⟨r, e⟩ := q
       simp
@@ -1277,15 +1266,15 @@ instance : Field R* := {
   mul_one := fun x => by
     show normalize ((List.product x (1 : R*)).map
       (fun ((r1, e1), (r2, e2)) => (r1 * r2, e1 + e2))) = x
-    have hp : List.product x (1 : R*) = x.map (fun p => (p, ((1 : 𝔽), (0 : 𝔽)))) := by
-      show List.flatMap (fun a => [(a, ((1 : 𝔽), (0 : 𝔽)))]) x
-        = x.map (fun p => (p, ((1 : 𝔽), (0 : 𝔽))))
+    have hp : List.product x (1 : R*) = x.map (fun p => (p, ((1 : 𝔽), (0 : ℰ)))) := by
+      show List.flatMap (fun a => [(a, ((1 : 𝔽), (0 : ℰ)))]) x
+        = x.map (fun p => (p, ((1 : 𝔽), (0 : ℰ))))
       induction x with
       | nil => rfl
       | cons a t ih => simp [List.flatMap_cons, ih]
     rw [hp, List.map_map]
     have hid : ((fun ((r1, e1), (r2, e2)) => (r1 * r2, e1 + e2)) ∘
-        fun p : 𝔽 × ℰ => (p, ((1 : 𝔽), (0 : 𝔽)))) = id := by
+        fun p : 𝔽 × ℰ => (p, ((1 : 𝔽), (0 : ℰ)))) = id := by
       funext p
       obtain ⟨r, e⟩ := p
       simp
