@@ -9,7 +9,7 @@ open scoped AlgebraicHyperreal
 
 /-- The old representation really does distinguish duplicate lists structurally. -/
 theorem raw_lists_differ :
-    ([(1, -1), (1, -1)] : Hypers.HyperList) ≠ [(2, -1)] := by decide
+    ([(1, -1), (1, -1)] : Hypers.HyperList) ≠ [(2, -1)] := by native_decide
 
 /-- The sound semantics identifies their values without equating the lists. -/
 theorem duplicate_lists_same_value :

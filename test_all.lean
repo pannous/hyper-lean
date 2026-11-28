@@ -38,8 +38,7 @@ section AlgebraicProbabilityTests
   -- One favorable outcome among omega symbolic outcomes has probability epsilon.
   example :
       probability ⟨1, 0⟩ ⟨⟨1, 1⟩, one_ne_zero⟩ = ε := by
-    change monomial (1 * (1 : ℚ)⁻¹) (0 - 1) = ε
-    norm_num
+    simp [probability, monomial]; rfl
 
   example : probability (NonzeroCount.toCount ⟨⟨3, 2⟩, by norm_num⟩)
       ⟨⟨3, 2⟩, by norm_num⟩ = Hypers.one :=
