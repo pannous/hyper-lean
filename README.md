@@ -918,7 +918,10 @@ Unresolved threads scattered through this document, indexed here for easy access
 - [Topology](#topology) — 
 - [Measures](#measures) — 
 - "HUH ??" section (Underspill/Overspill) — open question about the `ε ›› 0` assumption in Herzberg
-- [Riemann conjecture](#riemann-conjecture) — stub, unexpanded
+- [Riemann law R(z)=1/2](#riemann-conjecture) — stub, unexpanded
+- usage of Borel summation
+    - (B) is the special case of Mittag-Leffler summation with α = 1.
+    - (wB) can be seen as the limiting case of generalized Euler summation method (E,q) 
 
 # Random notes
 
