@@ -28,7 +28,7 @@ The new exact theory is in `Hyper/OrderedRational.lean`,
 legacy list-equality axioms. Historical experimental files and the old list
 field still contain unresolved obligations; they are not part of this
 trusted algebraic path. The targeted suite does not claim that every
-historical file under `Hyper/old`, `Hyper/bad`, or `Hyper/theory` builds.
+historical file under `archive/` (`lake build Archive`) or `Hyper/theory` builds.
 
 `Hyper/GeometricContent.lean` adds the Euclidean length derivation and
 boundary-aware geometric square model. It is included in the same suite;

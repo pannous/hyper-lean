@@ -1,5 +1,6 @@
 name = "Hyper"
 packagesDir = "../.lake/packages"
+defaultTargets = ["Hyper"]
 
 [package]
 name = "Hyper"
@@ -7,6 +8,13 @@ name = "Hyper"
 [[lean_lib]]
 name = "Hyper"
 globs = ["Hyper.+"]
+
+# Archived approaches (modules keep their `Hyper.old.*` / `Hyper.bad.*` names); not a default
+# target, many import Mathlib modules that no longer exist. Build with `lake build Archive`.
+[[lean_lib]]
+name = "Archive"
+srcDir = "archive"
+globs = ["Hyper.old.+", "Hyper.bad.+"]
 
 [[require]]
 name = "mathlib"

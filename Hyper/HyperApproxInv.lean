@@ -5,7 +5,7 @@
   `Field R*`'s `mul_inv_cancel` is a documented `sorry` (`Hyper/HyperList.lean`)
   because general multi-term `R*` values genuinely have no *exact* finite
   inverse — `1/(1+ε) = 1 - ε + ε² - ε³ + …` needs infinitely many terms,
-  impossible in a finite-support list. This mirrors `Hyper/old/HyperGeneralField.lean`'s
+  impossible in a finite-support list. This mirrors `archive/Hyper/old/HyperGeneralField.lean`'s
   `AlmostField` idea for a different model (`HGReal = Lex (AddMonoidAlgebra ℝ ℤ)`,
   `noncomputable` throughout since its coefficients are `ℝ`) — same
   mathematical shape, ported to `R*`'s own `ℚ`-coefficient, `List`-based,
@@ -61,7 +61,7 @@ def geomSum (d : R*) : ℕ → R*
     own leading monomial first (`(lead x)⁻¹` is *exact* — `Inv` is exact for
     single terms) so the remainder `δ := (lead x)⁻¹ * x - 1` consists purely
     of negative-order (genuinely infinitesimal) terms, matching
-    `Hyper/old/HyperGeneralField.lean`'s `HG_approxInv` construction. -/
+    `archive/Hyper/old/HyperGeneralField.lean`'s `HG_approxInv` construction. -/
 def approxInv (x : R*) (n : ℕ) : R* := (lead x)⁻¹ * geomSum ((lead x)⁻¹ * x - 1) n
 
 -- ═══════════════════════════════════════════════════════════════════════════
