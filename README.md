@@ -24,7 +24,7 @@ The simple set of axioms for the hyperreal number system given here (and soon in
 
 The following axioms are slightly different to Keislers, in that R∗ being an ordered field extension of R follows from the basic axioms: 
 
-R∗ with the relation < ∗ and the functions +,−,·,⁻¹ is an extension of R which satisfies the Trichotomy Law. 
+R∗ with the relation < ∗ and the functions +,−,·,⁻¹ is an extension of R which satisfies the Trichotomy Law.  
 (Proposition 1.18 in HKeisler)  
 
 For us ε is not an arbitrary infinitesimally small number but a fixed chosen one, similar to i:  
@@ -75,7 +75,7 @@ Superfluous extra notation:
 
 ω order 1, ε order -1
 
-𝕀 infinitesimal small nonstandard numbers 《ε》 span including ε∗ε … order -∞ or 1/∞     
+<!-- 𝕀 infinitesimal small nonstandard numbers 《ε》 span including ε∗ε … order -∞ or 1/∞     
 𝕀⁻¹ infinitesimal small nonstandard numbers ℝ·ε = {a∗ε a∊ℝ} outer span order -1      
 𝕀⁻² infinitesimal small nonstandard numbers ℝ·ε² = {a∗ε² a∊ℝ} outer span order -2    
 𝔽 finite standard ℝ and nonstandard ℝ+𝕀 numbers ‹ℝ,ε›  {x: |x| < r for some r in ℝ}    
@@ -84,8 +84,29 @@ Superfluous extra notation:
 𝕐² unlimited infinite nonstandard numbers ℝ·ω² = {a ∗ ω² a∊ℝ} order 2  
 
 ℝ⋆ ≅ ℝ×𝕀×𝕐    
-
+ -->  
 Pure reals in ℝ⋆ are sometimes called 'appreciable' but should just be called 'real'.    
+
+### Physical Orders
+One practical motivation for hyperreals, other than giving a non-zero probability to hitting a point on the dart disk (below), is to weakly connect different orders of magnitudes in physics. It would be completely unreasonable to simulate a complete human cell or bacterium just based on all the atoms involved. It's impossible to simulate a whole organism like a human based on even the most trivial models of all cells in it. And so on. 
+
+However, all these orders of magnitudes are very real and can be measured in a real way. They would just never touch each other computationally. They can however all be connected with a unit which happens to be around an average human: the meter.
+
+These are the orders of magnitude which our theory could encapsulate:
+
+0ᵗʰ Order: Planck length — about 1.62 × 10⁻³⁵ m, or 1.62 × 10⁻²⁵ atomic radii  
+1ˢᵗ Order: Atom — 1 atomic radius, 1 Å (10⁻¹⁰ m) as a typical atomic radius  
+2ⁿᵈ Order: Cell  — about 10⁵ atomic radii (for a cell with a 10 µm radius)  
+3ʳᵈ Order: Planet — Earth: 6.4 × 10¹³; average of our eight planets: 2.5 × 10¹⁴ atomic radii  
+4ᵗʰ Order: Sun — about 7 × 10¹⁵ atomic radii  
+5ᵗʰ Order: Galaxy — 6.8 × 10¹¹ solar radii ≈ 4.7 × 10²⁷ atomic radii
+
+In our hyperreal world, the current order would be the one treated real number,  
+and the orders higher or lower would be ε ε² ω ω² and so on. That's what physicists do when they set c to one.
+
+While usually we would abstain from equating ω² = 10⁵ω in our physical interpretation or application of the theory, it's reasonable.  
+Or to keep our theory consistent, we just use a different operator ω² ≃ 10⁵ω, ⩳ ⩦ ⩮ ⩯ ⩰  which ever may not be used by the main algebraic theory
+
 
 ## Generalisations
 Generalisations or alternative constructions of Hyperreal numbers can be found in    
@@ -96,7 +117,7 @@ https://en.wikipedia.org/wiki/Surreal_number
 In fact if we were forced to 'anchor' our axioms with concrete constructions, we would pick the elegant approach of surreal numbers and skip other crutch conceptions.    
 
 # Dual numbers
-Dual numbers are a special case simplification of hyper numbers.
+Dual numbers are a special case simplification of hyper numbers.  
 As shown below, using hyperreals allows any function to be differentiated in a very simple way, the derivative of the step function is ω at 0 which is our algebraic dirac delta.  
 Hyperreals convey information of higher derivatives, so the derivative of a ω 'jump' is a ω² 'shock' (jerk) ω³ 'snap' …  
 Sometimes we are not interested in higher order derivatives and are satisfied with first order nonstandard analysis. In this case we can introduce an   
@@ -121,7 +142,7 @@ Over the complex field (i²=-1) one would have six entries
 They are not superfluous, but could be tremendously useful, e.g. ω as dirac delta.  
 What about the spurious 𝕚ε ∗ 𝕚ω = -1 , are they superfluous? This needs fruitful investigation!  
 
-ω² = ∞
+ω² = ∞  
 From ε² = 0 and ω:=1/ε and 1/∞:=0 follows ω² = ∞  
 
 ⚠️ From now on we do not use the dual number axiom but keep ε² as a true hyper real number!
@@ -141,9 +162,9 @@ for easier typing these classes can be written as ‹I› ‹‹I›› ‹Y› 
 # Hyperfinites
 even though we are operating on any field including ℝ, where this movement is going as that we can limit ourselves to fields which are not infinite, but we delay such a choice of maximum numbers for later. 2¹⁰⁰⁰  seems like a save bet, in truth we want a much smaller number so that in physics different phenomena of different orders have their own epsilon order without losing any generalization. 
 
-So for example 
-1) order 1 would be quantum scales, 
-2) order 2 would be planetary scales and 
+So for example  
+1) order 1 would be quantum scales,  
+2) order 2 would be planetary scales and  
 3) order 3 would be galactic scales. 
 
 In none of our simulations would we need to calculate a single molecule to simulate a whole galaxy cluster. Of course it can be helpful for higher level simulations to be informed of the fine substructure but one never uses them explicitly, only through statistics.
@@ -151,7 +172,7 @@ In none of our simulations would we need to calculate a single molecule to simul
 
 
 ## ωⁿ
-ωⁿ > r∗ω for r in ℝ, n›1 since they are higher order "A small planet is bigger than a huge apple"
+ωⁿ > r∗ω for r in ℝ, n›1 since they are higher order "A small planet is bigger than a huge apple"  
 εⁿ < r∗ε for r in ℝ⁺ n›1  
 
 Unlike the constructive definition of ⋆ℝ (as sequence classes) we would like to differentiate between different orders:    
@@ -257,8 +278,8 @@ In particular, for every nonstandard n, the reciprocal n1 is a strictly positive
 # integral ε = 1 or 2:
 ∫ε = 2/1 # that is:    
 ∫(0,ω)(ε)  = 1   # ω ∗ ε = 1  
-∫(-ω,ω)(ε) = 2/1 # infinite line 
-<!-- ∫(-∞,∞)(ε) = 2?  # can't be because 2ω=ω+ω and linear ∫  ? -->
+∫(-ω,ω)(ε) = 2/1 # infinite line  
+<!-- ∫(-∞,∞)(ε) = 2?  # can't be because 2ω=ω+ω and linear ∫  ? -->  
 ∫(-ε,ε)(ω) = 2/1 # spike vs heaviside step H below     
 ∫(0,ε)(ω) =    1 # =› dirac delta δ  
 ∫1 = ω over ℝ for interval (-∞,∞)     
