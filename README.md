@@ -62,6 +62,18 @@ We are mostly interested in applicative usage of Hyperreal numbers, defined axio
 ℝ⋆ ≅ vectorial-span(1,ε,ω,ε²,ω²,…)   # 1/ε not needed because ω=1/ε  
 💡 for now we are satisfied with natural orders ε,ε²,ε³ ...  the theory may be extended to arbitrary orders 💡
 
+## Hyper numbers
+For computational applications, we encounter a fundamental limitation of the real numbers: equality between arbitrary real numbers is undecidable. Even for computable reals, comparing their approximations may never terminate, because they may have infinitely many nonzero digits and we can't stop until we found one which doesn't match.
+
+We therefore restrict ourselves to a suitable subfield of ℝ. The rational numbers ℚ would be a candidate, but we would miss important constants such as √2, π and e.
+
+Until December 2026, an open question was whether adjoining π and e to ℚ yields a field in which equality can be decided by purely algebraic normalization. With the proof of Schanuel’s conjecture, their algebraic independence guarantees that distinct normalized rational expressions in π and e represent distinct numbers.
+
+By additionally adjoining the real algebraic numbers, we obtain an expressive, computable ordered field with decidable equality.
+
+From now on, we take ℝ⋆ to be the hypernumber extension of this ℚ(π, e) field. Think of its finite base field as the “common reals”.
+
+
 Definition 1.1. An element x∊R∗ is  
 • finite if |x| < r for some real r  
 • infinite if |x|›r for all real r  
