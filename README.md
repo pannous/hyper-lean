@@ -73,7 +73,9 @@ By additionally adjoining the real algebraic numbers, we obtain an expressive, c
 
 From now on, we take ℝ⋆ to be the hypernumber extension of this ℚ(π, e) field. Think of its finite base field as the “common reals”.
 
+If we need other generators, such as ζ(3), ζ(5), ζ(7) these can be added the same way with no additional costs.
 
+# Infinite, infinitesimal
 Definition 1.1. An element x∊R∗ is  
 • finite if |x| < r for some real r  
 • infinite if |x|›r for all real r  
