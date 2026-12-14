@@ -8,8 +8,9 @@
 
   The assumption is needed only to say that this formal field *is* the
   subfield ℚ(π, e) ⊂ ℝ, i.e. that no nonzero formal expression evaluates to
-  the real number 0. That is the open conjecture "π and e are algebraically
-  independent over ℚ" (stated here for Laurent monomials with rational
+  the real number 0. This follows from "π and e are algebraically
+  independent over ℚ", proved externally in the December 2026 release
+  cited below (stated here for Laurent monomials with rational
   exponents `π^a·e^b`; adjoining roots `π^(1/n)` keeps the transcendence
   degree, so this is equivalent to the classical statement).
 
@@ -37,9 +38,24 @@ def monomialValue : Multiplicative (ℚ × ℚ) →* ℝ where
 /-- Real value of a formal Laurent polynomial in π, e. -/
 def realValue : GroupPoly →ₐ[ℚ] ℝ := AddMonoidAlgebra.lift ℚ ℝ (ℚ × ℚ) monomialValue
 
-/-- **Assumption** (open problem): π and e are algebraically independent over ℚ,
+/-- **External theorem, retained locally as an axiom:** π and e are algebraically independent over ℚ,
     in the form our representation uses — distinct monomials `π^a e^b` are
-    linearly independent over ℚ, so evaluation is injective. -/
+    linearly independent over ℚ, so evaluation is injective.
+
+    Schanuel's conjecture has an external Lean proof in OpenAI's December 2026 release.
+    The directly relevant result is
+    `OAI.NumberTheory.Transcendence.Exponential.algebraicIndependent_e_pi`, proving
+    `AlgebraicIndependent ℚ ![Real.exp 1, Real.pi]`:
+    https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/Transcendence/Exponential/EulerPi.lean
+
+    Andrew Sutherland reports independent kernel checks and an axiom audit using only
+    `propext`, `Classical.choice`, and `Quot.sound` (consulted 2026-12-14):
+    https://math.mit.edu/~drew/schanuel/
+
+    A source link does not import a proof. This declaration remains an assumption in
+    Hyper until the external module is imported and its polynomial statement is adapted
+    to our rational-exponent `realValue`. See `notes/computable-number-systems.md`.
+    `#print axioms fractionToReal_injective` therefore still reports this axiom. -/
 axiom pi_e_algebraically_independent : Function.Injective realValue
 
 /-- Every formal fraction denotes a unique real number. -/
