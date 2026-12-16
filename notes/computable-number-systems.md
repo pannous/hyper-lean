@@ -64,3 +64,27 @@ documented axiom or pass the statement as a hypothesis. Lean has no built-in
 category that turns a citation into a checked theorem. See the
 [Lean axiom reference](https://lean-lang.org/doc/reference/latest/Axioms/) and
 [Lake dependency reference](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Lake/).
+
+## ℚ(π, e)′: square roots of whole numbers (`Hyper/PiERadicalField.lean`)
+
+`RadicalFraction = ExactFraction.Frac RadicalPoly`: fractions of sums `c · √r · π^a · e^b`
+(`c a b ∈ ℚ`, `r` squarefree), the Lean twin of wap's `lib/reals.wap`. The cheap computable
+special case: closed under `+ − × ÷` without resultants; roots of sums take the general route
+of `notes/resultants.md`.
+
+- Carrier: Mathlib's computable `DFinsupp` on keys `(r, a, b)`, canonical by construction
+  (no hand-written sort), radicands squarefree by their type. `√r · √s = g · √(r/g · s/g)` with
+  `g = gcd r s`; `RadicalPoly.sqrt n` takes the largest square factor out.
+- Proved without axioms: the real value `Σ c · √r · π^a · e^b` respects `0 1 + × − ℚ-cast`,
+  and `real (sqrt n) = √n`.
+- One assumption, `radical_monomials_linearIndependent`: the `√r · π^a · e^b` are ℚ-linearly
+  independent. It makes the real value injective, hence `Field RadicalFraction` and the
+  injective `toReal : RadicalFraction →+* ℝ`; `#print axioms toReal_injective` lists only it
+  besides the standard three (`probes/radical_axioms.lean`). It is Besicovitch (1940, √ of
+  distinct squarefree naturals independent over ℚ; not in Mathlib) combined with π, e
+  algebraically independent over ℚ̄. Mathlib has the transfer from ℚ to ℚ̄
+  (`AlgebraicIndependent.extendScalars`), but using it needs the same `AlgebraicIndependent`
+  bridge the `pi_e_algebraically_independent` TODO asks for; with that bridge and a
+  Besicovitch proof the assumption becomes a theorem.
+- Executable (`native_decide`): `√2·√2 = 2`, `(√2+√3)² = 5 + 2√6`, `1/(1+π)·(1+π) = 1`,
+  `(π²−1)/(π+1) = π−1`, `√2 ≠ √3`, `√8 = 2√2`, `√6/√3 = √2`; proved: `√2 ≠ q` for every `q ∈ ℚ`.
